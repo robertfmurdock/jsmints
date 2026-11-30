@@ -5,6 +5,7 @@ import react.Key
 import react.Props
 import react.ReactDsl
 import react.create
+import react.unaryPlus
 
 fun <D> ChildrenBuilder.add(
     dataProps: DataProps<in D>,
