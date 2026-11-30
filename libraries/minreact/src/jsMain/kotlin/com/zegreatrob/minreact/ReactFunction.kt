@@ -10,6 +10,7 @@ import react.PropsWithChildren
 import react.ReactDsl
 import react.ReactNode
 import react.create
+import react.unaryPlus
 import kotlin.reflect.KClass
 import kotlin.reflect.KProperty
 
