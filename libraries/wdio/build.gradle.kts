@@ -1,18 +1,17 @@
-import com.zegreatrob.jsmints.plugins.npmConstrained
+import com.zegreatrob.jsmints.plugins.npm
 
 plugins {
     id("com.zegreatrob.jsmints.plugins.publish")
     id("com.zegreatrob.jsmints.plugins.js")
 }
+
 kotlin.sourceSets.jsMain {
     dependencies {
-        npmConstrained("@wdio/cli")
-        npmConstrained("webdriverio")
-    }
-}
+        implementation(kotlin("stdlib"))
+        implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
+        implementation("io.github.oshai:kotlin-logging")
 
-dependencies {
-    jsMainImplementation(kotlin("stdlib"))
-    jsMainImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
-    jsMainImplementation("io.github.oshai:kotlin-logging")
+        npm("@wdio/cli")
+        npm("webdriverio")
+    }
 }

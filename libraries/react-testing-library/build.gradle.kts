@@ -1,4 +1,4 @@
-import com.zegreatrob.jsmints.plugins.npmConstrained
+import com.zegreatrob.jsmints.plugins.npm
 
 plugins {
     id("com.zegreatrob.jsmints.plugins.generated-source-lint")
@@ -13,18 +13,20 @@ wrapper {
 
 kotlin.sourceSets.jsMain {
     dependencies {
-        npmConstrained("@testing-library/react")
+        implementation(kotlin("stdlib"))
+        implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
+        implementation("org.jetbrains.kotlin-wrappers:kotlin-react")
+
+        npm("@testing-library/react")
     }
 }
 
-dependencies {
-    jsMainImplementation(kotlin("stdlib"))
-    jsMainImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
-    jsMainImplementation("org.jetbrains.kotlin-wrappers:kotlin-react")
-
-    jsTestImplementation("com.zegreatrob.testmints:async")
-    jsTestImplementation("com.zegreatrob.testmints:minassert")
-    jsTestImplementation("com.zegreatrob.testmints:standard")
-    jsTestImplementation("org.jetbrains.kotlin-wrappers:kotlin-react-dom")
-    jsTestImplementation("org.jetbrains.kotlin:kotlin-test")
+kotlin.sourceSets.jsTest {
+    dependencies {
+        implementation("com.zegreatrob.testmints:async")
+        implementation("com.zegreatrob.testmints:minassert")
+        implementation("com.zegreatrob.testmints:standard")
+        implementation("org.jetbrains.kotlin-wrappers:kotlin-react-dom")
+        implementation("org.jetbrains.kotlin:kotlin-test")
+    }
 }

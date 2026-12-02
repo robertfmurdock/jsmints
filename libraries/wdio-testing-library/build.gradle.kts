@@ -1,4 +1,4 @@
-import com.zegreatrob.jsmints.plugins.npmConstrained
+import com.zegreatrob.jsmints.plugins.npm
 
 plugins {
     id("com.zegreatrob.jsmints.plugins.generated-source-lint")
@@ -13,16 +13,14 @@ wrapper {
 
 kotlin.sourceSets.jsMain {
     dependencies {
-        npmConstrained("@sventschui/webdriverio-testing-library")
-    }
-}
+        api(project(":wdio"))
+        implementation(kotlin("stdlib"))
+        implementation("io.github.oshai:kotlin-logging")
+        implementation("org.jetbrains.kotlin-wrappers:kotlin-js")
+        implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
 
-dependencies {
-    jsMainApi(project(":wdio"))
-    jsMainImplementation(kotlin("stdlib"))
-    jsMainImplementation("io.github.oshai:kotlin-logging")
-    jsMainImplementation("org.jetbrains.kotlin-wrappers:kotlin-js")
-    jsMainImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
+        npm("@sventschui/webdriverio-testing-library")
+    }
 }
 
 tasks {

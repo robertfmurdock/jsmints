@@ -1,4 +1,4 @@
-import com.zegreatrob.jsmints.plugins.npmConstrained
+import com.zegreatrob.jsmints.plugins.npm
 
 plugins {
     id("com.zegreatrob.jsmints.plugins.publish")
@@ -7,20 +7,22 @@ plugins {
 
 kotlin.sourceSets.jsMain {
     dependencies {
-        npmConstrained("@testing-library/user-event")
-        npmConstrained("@testing-library/dom")
+        implementation(kotlin("stdlib"))
+        implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
+
+        npm("@testing-library/user-event")
+        npm("@testing-library/dom")
     }
 }
 
-dependencies {
-    jsMainImplementation(kotlin("stdlib"))
-    jsMainImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
-
-    jsTestImplementation(project(":react-testing-library"))
-    jsTestImplementation("com.zegreatrob.testmints:async")
-    jsTestImplementation("com.zegreatrob.testmints:minassert")
-    jsTestImplementation("com.zegreatrob.testmints:standard")
-    jsTestImplementation("org.jetbrains.kotlin-wrappers:kotlin-react")
-    jsTestImplementation("org.jetbrains.kotlin-wrappers:kotlin-react-dom")
-    jsTestImplementation("org.jetbrains.kotlin:kotlin-test")
+kotlin.sourceSets.jsTest {
+    dependencies {
+        implementation(project(":react-testing-library"))
+        implementation("com.zegreatrob.testmints:async")
+        implementation("com.zegreatrob.testmints:minassert")
+        implementation("com.zegreatrob.testmints:standard")
+        implementation("org.jetbrains.kotlin-wrappers:kotlin-react")
+        implementation("org.jetbrains.kotlin-wrappers:kotlin-react-dom")
+        implementation("org.jetbrains.kotlin:kotlin-test")
+    }
 }

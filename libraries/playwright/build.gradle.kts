@@ -1,4 +1,4 @@
-import com.zegreatrob.jsmints.plugins.npmConstrained
+import com.zegreatrob.jsmints.plugins.npm
 
 plugins {
     id("com.zegreatrob.jsmints.plugins.publish")
@@ -17,16 +17,12 @@ playwrightTest {
 
 kotlin.sourceSets.jsMain {
     dependencies {
-        npmConstrained("playwright")
+        implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
+        api("org.jetbrains.kotlinx:kotlinx-coroutines-test")
+        api("com.zegreatrob.testmints:async")
+
+        npm("playwright")
     }
-}
-
-dependencies {
-    jsMainImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
-    jsMainApi("org.jetbrains.kotlinx:kotlinx-coroutines-test")
-    jsMainApi("com.zegreatrob.testmints:async")
-
-    "jsPlaywrightTestImplementation"("org.jetbrains.kotlin-wrappers:kotlin-node")
 }
 
 val sharedFixture = layout.projectDirectory.dir(
@@ -36,6 +32,7 @@ val sharedFixture = layout.projectDirectory.dir(
 kotlin.sourceSets.named("jsPlaywrightTest") {
     resources.srcDir(sharedFixture)
     dependencies {
-        npmConstrained("jszip")
+        implementation("org.jetbrains.kotlin-wrappers:kotlin-node")
+        npm("jszip")
     }
 }

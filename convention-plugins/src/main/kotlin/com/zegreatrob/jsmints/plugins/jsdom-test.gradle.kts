@@ -15,7 +15,7 @@ kotlin.js {
 
 kotlin.sourceSets.named("jsTest") {
     dependencies {
-        npmConstrained("jsdom")
-        npmConstrained("global-jsdom")
+        npm("jsdom")
+        npm("global-jsdom")
     }
 }
