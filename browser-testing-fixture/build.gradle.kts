@@ -76,6 +76,7 @@ dependencies {
 
 dockerCompose {
     setProjectName("browser-testing-fixture")
+    buildBeforeUp.set(false)
     containerLogToDir.set(project.file("build/test-output/containers-logs"))
     waitForTcpPorts.set(false)
 }

@@ -16,7 +16,6 @@ import org.gradle.api.tasks.VerificationException
 import org.gradle.work.DisableCachingByDefault
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin
-import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootPlugin
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
 import java.io.File
 import java.io.FileOutputStream
@@ -133,12 +132,13 @@ abstract class NodeExec : AbstractExecTask<NodeExec>(NodeExec::class.java) {
 }
 
 fun NodeExec.setup(compilation: KotlinJsIrCompilation) {
-    val nodeEnvironment = NodeJsPlugin.apply(project.rootProject)
+    val rootProject = project.rootProject
+    val nodeEnvironment = NodeJsPlugin.apply(rootProject)
 
-    // NodeJsEnvSpec.env is internal in Kotlin 2.4.21. Keep this legacy field populated.
-    @Suppress("DEPRECATION")
-    val legacyEnvironment = NodeJsRootPlugin.apply(project.rootProject).requireConfigured()
-    nodeBinDir = legacyEnvironment.nodeBinDir
+    val nodeDirectory = with(nodeEnvironment) {
+        rootProject.nodeJsSetupTaskProvider.get().destinationProvider.get().asFile
+    }
+    nodeBinDir = if (File.separatorChar == '\\') nodeDirectory else nodeDirectory.resolve("bin")
     nodeExecutable.set(nodeEnvironment.executable)
 
     val npmProject = compilation.npmProject

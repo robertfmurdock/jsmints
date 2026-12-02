@@ -1,3 +1,5 @@
+import com.zegreatrob.jsmints.plugins.npmConstrained
+
 plugins {
     id("com.zegreatrob.jsmints.plugins.generated-source-lint")
     id("com.zegreatrob.jsmints.plugins.wrapper")
@@ -9,11 +11,16 @@ wrapper {
     includedBuild.set(true)
 }
 
+kotlin.sourceSets.jsMain {
+    dependencies {
+        npmConstrained("@testing-library/react")
+    }
+}
+
 dependencies {
     jsMainImplementation(kotlin("stdlib"))
     jsMainImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
     jsMainImplementation("org.jetbrains.kotlin-wrappers:kotlin-react")
-    jsMainImplementation(jsconstraint("@testing-library/react"))
 
     jsTestImplementation("com.zegreatrob.testmints:async")
     jsTestImplementation("com.zegreatrob.testmints:minassert")

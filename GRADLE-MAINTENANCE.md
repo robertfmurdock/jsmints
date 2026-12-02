@@ -60,6 +60,7 @@ The audit was static. Runtime behavior and wrapper binary integrity are verifica
 - [x] Filter dependency repositories and remove the duplicate Plugin Portal declaration. Google is scoped to Android coordinates. The convention build uses the Plugin Portal for its three plugin implementation groups and Maven Central for other dependencies. Compile and runtime dependency coordinates matched the baseline in both builds.
 - [x] Remove the redundant convention-build Kotlin stdlib declaration. Both final compile and runtime dependency graphs matched the baseline. Retained and documented the published plugin build declaration because removing it downgraded runtime stdlib from 2.4.21 to 2.4.0.
 - [x] Describe and group NCU and WDIO preparation tasks. The disposable NCU consumer showed its description and dependency-management group in task help. All three WDIO preparation tasks appeared in the verification task listing. Final Java 21 `assemble check` and the three TestKit cases passed with configuration caching enabled; Chrome and Firefox passed.
+- [x] Resolve Kotlin 2.5 and composite-build warnings. Migrate npm declarations, refresh the Yarn locks, and scope dashboard inputs to the test-results directories. `assemble check --warning-mode fail` passed with the same 381 passing tests in the dashboard summary. A fresh WDIO run passed in Chrome and Firefox without the Node deprecation.
 
 ## Release regression follow-up
 

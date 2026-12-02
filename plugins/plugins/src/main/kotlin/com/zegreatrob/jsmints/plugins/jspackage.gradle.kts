@@ -2,27 +2,30 @@ package com.zegreatrob.jsmints.plugins
 
 import com.zegreatrob.jsmints.plugins.jspackage.JsPackageExtension
 import com.zegreatrob.jsmints.plugins.jspackage.loadPackageJson
-import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
-import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsTargetDsl
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootPlugin
 
 plugins {
     kotlin("multiplatform")
 }
 
-kotlin(fun KotlinMultiplatformExtension.() {
-    js(fun KotlinJsTargetDsl.() {
-    })
-})
+kotlin.js()
 
 val jspackage = project.extensions.create("jspackage", JsPackageExtension::class, loadPackageJson())
 
-dependencies {
-    jspackage.dependencies()?.forEach {
-        "jsMainImplementation"(npm(it.first, it.second.asText()))
+kotlin.sourceSets {
+    named("jsMain") {
+        dependencies {
+            jspackage.dependencies()?.forEach { (name, version) ->
+                npm(name, version.asText())
+            }
+        }
     }
-    jspackage.devDependencies()?.forEach {
-        "jsTestImplementation"(npm(it.first, it.second.asText()))
+    named("jsTest") {
+        dependencies {
+            jspackage.devDependencies()?.forEach { (name, version) ->
+                npm(name, version.asText())
+            }
+        }
     }
 }
 

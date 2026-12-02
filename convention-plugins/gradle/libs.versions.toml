@@ -1,5 +1,5 @@
 [versions]
-org-jetbrains-kotlin = "2.4.21"
+org-jetbrains-kotlin = "2.5.0"
 
 [libraries]
 com-fasterxml-jackson-core-jackson-databind = "com.fasterxml.jackson.core:jackson-databind:2.23.0"
@@ -15,5 +15,5 @@ org-jmailen-gradle-kotlinter-gradle = "org.jmailen.gradle:kotlinter-gradle:5.7.0
 [plugins]
 io-github-turansky-kfc-latest-tools = "io.github.turansky.kfc.latest-tools:19.20.0"
 nl-littlerobots-version-catalog-update = "nl.littlerobots.version-catalog-update:1.1.2"
-org-jetbrains-kotlin-plugin-js-plain-objects = "org.jetbrains.kotlin.plugin.js-plain-objects:2.4.21"
+org-jetbrains-kotlin-plugin-js-plain-objects = "org.jetbrains.kotlin.plugin.js-plain-objects:2.5.0"
 org-jmailen-kotlinter = "org.jmailen.kotlinter:5.7.0"

@@ -37,15 +37,15 @@ tasks {
     }
 }
 
-dependencies {
-    if (jspackage.exists) {
-        "jsTestImplementation"(
+if (jspackage.exists) {
+    kotlin.sourceSets.named("jsTest") {
+        dependencies {
             npm(
                 "npm-check-updates",
-                jspackage.dependencies()?.toMap()?.let { libs -> libs["npm-check-updates"]?.asText() }
-                    ?: jspackage.devDependencies()?.toMap()?.let { libs -> libs["npm-check-updates"]?.asText() }
+                jspackage.dependencies()?.toMap()?.get("npm-check-updates")?.asText()
+                    ?: jspackage.devDependencies()?.toMap()?.get("npm-check-updates")?.asText()
                     ?: PluginVersions.ncuVersion,
-            ),
-        )
+            )
+        }
     }
 }

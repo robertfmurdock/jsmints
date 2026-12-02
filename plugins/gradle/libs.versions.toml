@@ -1,5 +1,5 @@
 [versions]
-org-jetbrains-kotlin = "2.4.21"
+org-jetbrains-kotlin = "2.5.0"
 
 [libraries]
 com-fasterxml-jackson-core-jackson-databind = "com.fasterxml.jackson.core:jackson-databind:2.23.0"
@@ -9,7 +9,7 @@ org-jetbrains-kotlin-kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kot
 
 [plugins]
 com-gradle-plugin-publish = "com.gradle.plugin-publish:2.2.1"
-com-zegreatrob-tools-fingerprint = "com.zegreatrob.tools.fingerprint:3.9.8"
+com-zegreatrob-tools-fingerprint = "com.zegreatrob.tools.fingerprint:3.9.9"
 io-github-gradle-nexus-publish-plugin = "io.github.gradle-nexus.publish-plugin:2.0.0"
 nl-littlerobots-version-catalog-update = "nl.littlerobots.version-catalog-update:1.1.2"
 org-jmailen-kotlinter = "org.jmailen.kotlinter:5.7.0"

@@ -127,14 +127,22 @@ tasks {
         gradle.includedBuild("plugins"),
     ) + gradle.includedBuild("browser-testing-fixture")
     val includedBuilds = testBuilds + gradle.includedBuild("convention-plugins")
-    val includedTestReports = files(includedBuilds.map { build ->
-        fileTree(build.projectDir) {
-            include("**/build/test-results/**/*.xml")
+    val includedTestReports = files(includedBuilds.flatMap { build ->
+        val subprojects = build.projectDir.listFiles { directory ->
+            directory.resolve("build.gradle.kts").isFile
+        }.orEmpty()
+        (listOf(build.projectDir) + subprojects).map { directory ->
+            fileTree(directory.resolve("build/test-results")) {
+                include("**/*.xml")
+            }
         }
     })
     dashboardTestSummary {
         // Read reports from tests that ran, without scheduling tests from the finalizer.
         reports.from(includedTestReports)
+    }
+    named("collectDashboardProjectTestCounts") {
+        mustRunAfter(check)
     }
     named("dashboardTestSummary") {
         onlyIf("At least one included build produced a JUnit report") { !includedTestReports.isEmpty }

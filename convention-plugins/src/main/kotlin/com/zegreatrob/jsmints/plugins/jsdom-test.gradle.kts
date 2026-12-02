@@ -13,9 +13,9 @@ kotlin.js {
     }
 }
 
-val constraint = extensions.getByType<JsConstraintExtension>()
-
-dependencies {
-    "jsTestImplementation"(constraint("jsdom"))
-    "jsTestImplementation"(constraint("global-jsdom"))
+kotlin.sourceSets.named("jsTest") {
+    dependencies {
+        npmConstrained("jsdom")
+        npmConstrained("global-jsdom")
+    }
 }

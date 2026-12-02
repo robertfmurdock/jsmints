@@ -54,30 +54,20 @@ dependencies {
     }
 }
 
-dependencies {
-    val e2eDependencies = configurations.named("jsE2eTestImplementation").get().dependencies
-    e2eDependencies.addAllLater(
-        wdioTest.htmlReporter.map { enabled ->
-            if (enabled) listOf(npm("wdio-html-nice-reporter", PluginVersions.wdioNiceReporterVersion)) else emptyList()
-        },
-    )
-    e2eDependencies.addAllLater(
-        wdioTest.timelineReporter.map { enabled ->
-            if (enabled) listOf(npm("wdio-timeline-reporter", PluginVersions.wdioTimelineReporterVersion)) else emptyList()
-        },
-    )
-    e2eDependencies.addAllLater(
-        wdioTest.allureReporter.map { enabled ->
-            if (enabled) {
-                listOf(
-                    npm("@wdio/allure-reporter", PluginVersions.wdioAllureReporterVersion),
-                    npm("allure-commandline", PluginVersions.allureCLIVersion),
-                )
-            } else {
-                emptyList()
-            }
-        },
-    )
+// Reporter flags are configured by consumers before registering the selected npm packages.
+afterEvaluate {
+    e2eCompilation.defaultSourceSet.dependencies {
+        if (wdioTest.htmlReporter.get()) {
+            npm("wdio-html-nice-reporter", PluginVersions.wdioNiceReporterVersion)
+        }
+        if (wdioTest.timelineReporter.get()) {
+            npm("wdio-timeline-reporter", PluginVersions.wdioTimelineReporterVersion)
+        }
+        if (wdioTest.allureReporter.get()) {
+            npm("@wdio/allure-reporter", PluginVersions.wdioAllureReporterVersion)
+            npm("allure-commandline", PluginVersions.allureCLIVersion)
+        }
+    }
 }
 
 val wdioNpmProjectDir = e2eCompilation.npmProject.dir

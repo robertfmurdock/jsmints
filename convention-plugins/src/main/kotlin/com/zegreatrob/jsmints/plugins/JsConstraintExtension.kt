@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.databind.node.NullNode
 import org.gradle.api.GradleException
 import org.gradle.api.Project
-import org.gradle.api.artifacts.Dependency
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.Input
 import java.io.File
@@ -45,8 +44,6 @@ abstract class JsConstraintExtension(val project: Project) {
         ?: throw GradleException(
             "Npm dependency '$name' is missing from ${json?.absolutePath ?: "package.json (no file configured)"}.",
         )
-
-    operator fun invoke(name: String): Dependency = project.dependencies.npm(name, versionFor(name))
 }
 
 private val objectMapper = ObjectMapper()

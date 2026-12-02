@@ -1,3 +1,4 @@
+import com.zegreatrob.jsmints.plugins.npmConstrained
 
 import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsBinaryMode
 
@@ -14,6 +15,16 @@ kotlin {
     }
 }
 
+kotlin.sourceSets.jsMain {
+    dependencies {
+        npmConstrained("@wdio/cli")
+        npmConstrained("@wdio/dot-reporter")
+        npmConstrained("@wdio/junit-reporter")
+        npmConstrained("@wdio/local-runner")
+        npmConstrained("@wdio/mocha-framework")
+    }
+}
+
 dependencies {
     jsMainImplementation(kotlin("stdlib"))
     jsMainImplementation(platform(libs.org.jetbrains.kotlin.kotlin.bom))
@@ -23,11 +34,6 @@ dependencies {
     jsMainImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
     jsMainImplementation("org.jetbrains.kotlin-wrappers:kotlin-js")
     jsMainImplementation("org.jetbrains.kotlin-wrappers:kotlin-node")
-    jsMainImplementation(jsconstraint("@wdio/cli"))
-    jsMainImplementation(jsconstraint("@wdio/dot-reporter"))
-    jsMainImplementation(jsconstraint("@wdio/junit-reporter"))
-    jsMainImplementation(jsconstraint("@wdio/local-runner"))
-    jsMainImplementation(jsconstraint("@wdio/mocha-framework"))
 }
 
 val executable = configurations.create("executable") {
