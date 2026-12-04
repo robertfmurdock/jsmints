@@ -79,6 +79,8 @@ jobs:
         run: ./gradlew calculateVersion -PexportToGithub=true -PtaggerForceSnapshot=${{ env.FINGERPRINT_MATCHES_PREVIOUS }} --scan
       - name: Install Playwright browser dependencies
         run: ./gradlew :libraries:playwright:installPlaywrightBrowser -PplaywrightInstallSystemDeps=true -Pversion=${{ env.TAGGER_VERSION }} --no-scan
+      - name: Use the installed Chromium for Karma
+        run: echo "CHROME_BIN=$(node -p "require('./libraries/build/js/node_modules/playwright').chromium.executablePath()")" >> "$GITHUB_ENV"
       - name: Build 🔨
         id: build
         env:

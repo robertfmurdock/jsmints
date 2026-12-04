@@ -26,7 +26,8 @@ a distinct regression to catch.
 - Test React component rendering, user interactions, and React Testing Library
   wrappers in their owning `jsTest` source sets. These suites use Node and jsdom.
 - Use `browser-testing-fixture` for consumer coverage that depends on a real
-  browser, the WDIO worker, or Playwright runner configuration. Keep detailed
+  browser, Karma/webpack module resolution, the WDIO worker, or Playwright
+  runner configuration. Keep detailed
   wrapper coverage in its owning library when it can run there.
 - Test Gradle plugin behavior in the plugin's existing `functionalTest` suite
   with Gradle TestKit when the contract depends on applying or running the plugin.
@@ -98,7 +99,13 @@ Run the smallest task that exercises the changed boundary. Examples:
 ./gradlew -p plugins :plugins:functionalTest
 ./gradlew :browser-testing-fixture:e2eRun --no-configuration-cache
 ./gradlew :browser-testing-fixture:playwrightRun
+./gradlew :browser-testing-fixture:jsBrowserTest
 ```
+
+The Karma/webpack smoke test uses headless Chrome. If Karma cannot discover your
+Chrome installation, set `CHROME_BIN` to its executable. CI uses the Chromium
+binary already provisioned by Playwright. See [agent-host Gradle guidance](AGENTS.md#running-gradle-on-the-agent-host)
+for local browser launch restrictions.
 
 The WDIO fixture uses a real browser; its required ports and configuration are
 documented in the README under “Running the repository’s WDIO fixture.” Run

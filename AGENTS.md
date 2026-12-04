@@ -14,3 +14,21 @@ and log decisions, verification, and changes of direction alongside the work.
 
 Run `git add` and `git commit` as separate, standalone commands so Codex
 can match their saved approvals. Run file edits and verification separately.
+
+## Running Gradle on the agent host
+
+Run `./gradlew` directly from the repository working directory using the
+execution tool's outside-sandbox mode and existing command approval. In
+`exec_command`, use `sandbox_permissions = "require_escalated"`. This also
+applies to focused Node and JVM tasks because they can start a daemon that a
+later browser task reuses. Browser processes inherit the daemon's restrictions.
+
+Reuse daemons started outside the sandbox. If a sandboxed daemon was started,
+run `./gradlew --stop` outside the sandbox before retrying a browser task, when
+no other build is using it. Use `--no-daemon` for an isolated run if an existing
+daemon's provenance is uncertain and it cannot safely be stopped.
+
+Pass `--console=plain` for long runs and poll the execution session for output.
+Pipes, redirects, and shell wrappers can prevent the saved `./gradlew` approval
+from matching. Treat a browser launch failure separately from an assertion
+failure after a browser connects.

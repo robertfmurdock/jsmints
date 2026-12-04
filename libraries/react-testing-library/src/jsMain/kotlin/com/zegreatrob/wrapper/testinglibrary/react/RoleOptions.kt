@@ -6,4 +6,11 @@ import kotlinx.js.JsPlainObject
 sealed external interface RoleOptions {
     var name: String?
     var selected: Boolean?
+    var description: String?
+    var hidden: Boolean?
+    var level: Int?
+    var checked: Boolean?
+    var pressed: Boolean?
+    var expanded: Boolean?
+    var busy: Boolean?
 }

@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.dsl.JsModuleKind
+import org.jetbrains.kotlin.gradle.targets.js.ir.JsIrBinary
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsEnvSpec
 
 plugins {
@@ -11,6 +13,23 @@ plugins {
 
 kotlin {
     js {
+        // Exercise webpack's ES module resolution while retaining the Node runner's module format.
+        compilations.named("test") {
+            @Suppress("DEPRECATION")
+            compilerOptions.options.moduleKind.set(JsModuleKind.MODULE_ES)
+            binaries.withType<JsIrBinary>().configureEach {
+                linkTask.configure {
+                    compilerOptions.moduleKind.set(JsModuleKind.MODULE_ES)
+                }
+            }
+        }
+        browser {
+            testTask {
+                useKarma {
+                    useChromeHeadless()
+                }
+            }
+        }
         nodejs {
             testTask {
                 enabled = false
@@ -61,6 +80,13 @@ dependencies {
     jsMainImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
     jsMainImplementation("org.jetbrains.kotlin-wrappers:kotlin-js")
     jsMainImplementation("org.jetbrains.kotlin-wrappers:kotlin-node")
+
+    jsTestImplementation(platform("com.zegreatrob.jsmints:dependency-bom"))
+    jsTestImplementation("com.zegreatrob.jsmints:react-testing-library")
+    jsTestImplementation("com.zegreatrob.testmints:standard")
+    jsTestImplementation("org.jetbrains.kotlin-wrappers:kotlin-react")
+    jsTestImplementation("org.jetbrains.kotlin-wrappers:kotlin-react-dom")
+    jsTestImplementation(kotlin("test"))
 
     "jsPlaywrightTestImplementation"(platform("com.zegreatrob.jsmints:dependency-bom"))
     "jsPlaywrightTestImplementation"("com.zegreatrob.jsmints:playwright")

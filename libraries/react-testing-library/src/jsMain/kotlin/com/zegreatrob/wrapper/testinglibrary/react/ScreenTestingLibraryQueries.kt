@@ -1,6 +1,6 @@
 package com.zegreatrob.wrapper.testinglibrary.react
 
-import com.zegreatrob.wrapper.testinglibrary.react.external.reactTestingLibrary
+import com.zegreatrob.wrapper.testinglibrary.react.external.screen as nativeScreen
 
 internal interface ScreenTestingLibraryQueries :
     TestingLibraryQueries,
@@ -10,6 +10,6 @@ internal interface ScreenTestingLibraryQueries :
     ScreenByAltText,
     ScreenByTestId {
     companion object : ScreenTestingLibraryQueries {
-        override val screen = reactTestingLibrary.screen
+        override val screen = nativeScreen
     }
 }

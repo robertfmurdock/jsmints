@@ -8,6 +8,12 @@ import react.ElementType
 import react.ReactNode
 import kotlin.js.Promise
 
+/**
+ * Legacy module binding retained for callers that import it directly.
+ *
+ * The Kotlin wrapper uses the named declarations in ReactTestingLibraryExports.kt
+ * because the ES module selected by webpack has no default export.
+ */
 @JsModule("@testing-library/react")
 @JsNonModule
 external val reactTestingLibrary: ReactTestingLibrary

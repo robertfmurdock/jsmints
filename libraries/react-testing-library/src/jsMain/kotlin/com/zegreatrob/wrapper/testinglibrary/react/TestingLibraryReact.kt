@@ -1,19 +1,21 @@
 package com.zegreatrob.wrapper.testinglibrary.react
 
-import com.zegreatrob.wrapper.testinglibrary.react.external.reactTestingLibrary
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.await
 import kotlinx.coroutines.promise
 import kotlin.coroutines.coroutineContext
+import com.zegreatrob.wrapper.testinglibrary.react.external.act as nativeAct
+import com.zegreatrob.wrapper.testinglibrary.react.external.fireEvent as nativeFireEvent
+import com.zegreatrob.wrapper.testinglibrary.react.external.waitFor as nativeWaitFor
 
 object TestingLibraryReact : TestingLibraryFunctions by ScreenTestingLibraryFunctions, Within by ScreenWithin {
     val screen = object : TestingLibraryQueries by ScreenTestingLibraryQueries {}
 
-    suspend fun <T : Any> waitFor(callback: () -> T?): Unit = reactTestingLibrary.waitFor(callback).await()
+    suspend fun <T : Any> waitFor(callback: () -> T?): Unit = nativeWaitFor(callback).await()
 
     suspend fun <R> act(block: suspend () -> R) = CoroutineScope(coroutineContext).run {
-        reactTestingLibrary.act { promise { block() } }.await()
+        nativeAct { promise { block() } }.await()
     }
 
-    val fireEvent = reactTestingLibrary.fireEvent
+    val fireEvent = nativeFireEvent
 }
