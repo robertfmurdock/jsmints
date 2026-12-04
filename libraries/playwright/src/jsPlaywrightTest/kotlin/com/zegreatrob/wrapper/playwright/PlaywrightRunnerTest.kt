@@ -117,7 +117,9 @@ class PlaywrightRunnerTest {
         }
         val actual = runCatching { scenario(setup, failure).await() }.exceptionOrNull()
         actual to openedPage
-    } verify { (actual, page) ->
+    } verify { result ->
+        val actual = result.first
+        val page = result.second
         assertSame(failure, actual)
         assertTrue(existsSync(tracePath), "Expected trace at $tracePath")
         val closed = runCatching { page.goto("about:blank") }.exceptionOrNull()

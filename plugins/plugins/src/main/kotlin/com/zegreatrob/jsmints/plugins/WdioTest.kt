@@ -38,11 +38,11 @@ abstract class WdioTest : NodeExec() {
 
     @get:Input
     val wdioEnvironment: Map<String, String>
-        get() = environmentDefaults.get().mapNotNull { (name, defaultValue) ->
-            when (val current = environment[name]) {
-                EnvironmentDefault.VALUE -> name to defaultValue
+        get() = environmentDefaults.get().mapNotNull { (key, value) ->
+            when (val current = environment[key]) {
+                EnvironmentDefault.VALUE -> key to value
                 null -> null
-                else -> name to current.toString()
+                else -> key to current.toString()
             }
         }.toMap()
 

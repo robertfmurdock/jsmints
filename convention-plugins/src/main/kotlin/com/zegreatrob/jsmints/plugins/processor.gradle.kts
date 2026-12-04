@@ -1,11 +1,17 @@
 package com.zegreatrob.jsmints.plugins
 
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+
 plugins {
     id("com.zegreatrob.jsmints.plugins.publish")
     kotlin("multiplatform")
 }
 
 kotlin {
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    compilerOptions {
+        freeCompilerArgs.add("-Xname-based-destructuring=name-mismatch")
+    }
     jvmToolchain(21)
     jvm()
 }

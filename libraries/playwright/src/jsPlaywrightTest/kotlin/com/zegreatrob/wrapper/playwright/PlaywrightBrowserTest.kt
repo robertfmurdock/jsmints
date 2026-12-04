@@ -54,7 +54,9 @@ class PlaywrightBrowserTest {
     ) exercise {
         val control = getByLabel("Name", exact = true)
         control.getAttribute("id") to control.getAttribute("placeholder")
-    } verify { (id, placeholder) ->
+    } verify { result ->
+        val id = result.first
+        val placeholder = result.second
         assertEquals("name", id)
         assertNull(placeholder)
     }
@@ -102,7 +104,10 @@ class PlaywrightBrowserTest {
             waiting.await()
             Triple(visibleBeforeReveal, pendingBeforeReveal, status.isVisible())
         }
-    } verify { (visibleBeforeReveal, pendingBeforeReveal, visibleAfterReveal) ->
+    } verify { result ->
+        val visibleBeforeReveal = result.first
+        val pendingBeforeReveal = result.second
+        val visibleAfterReveal = result.third
         assertFalse(visibleBeforeReveal)
         assertTrue(pendingBeforeReveal, "Visibility wait should still be pending while the match is hidden")
         assertTrue(visibleAfterReveal)
@@ -125,7 +130,10 @@ class PlaywrightBrowserTest {
             getByRole("button", name = "Remove duplicate").click()
             Triple(countBeforeRemoval, pendingBeforeRemoval, match.await().getAttribute("id"))
         }
-    } verify { (countBeforeRemoval, pendingBeforeRemoval, id) ->
+    } verify { result ->
+        val countBeforeRemoval = result.first
+        val pendingBeforeRemoval = result.second
+        val id = result.third
         assertEquals(2, countBeforeRemoval)
         assertTrue(pendingBeforeRemoval, "Single-match lookup should still be pending while both matches exist")
         assertEquals("retained", id)
@@ -149,7 +157,10 @@ class PlaywrightBrowserTest {
             getByRole("button", name = "Insert matches").click()
             Triple(countBeforeInsertion, pendingBeforeInsertion, results.await().map { it.getAttribute("id") })
         }
-    } verify { (countBeforeInsertion, pendingBeforeInsertion, ids) ->
+    } verify { result ->
+        val countBeforeInsertion = result.first
+        val pendingBeforeInsertion = result.second
+        val ids = result.third
         assertEquals(0, countBeforeInsertion)
         assertTrue(pendingBeforeInsertion, "Collection lookup should still be pending while no matches exist")
         assertEquals(listOf("first", "second"), ids)

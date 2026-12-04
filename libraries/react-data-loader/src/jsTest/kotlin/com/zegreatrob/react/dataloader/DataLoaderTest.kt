@@ -120,7 +120,9 @@ class DataLoaderTest {
 
         val buttonWithAsyncAction = FC<Props> { props ->
             val tools = props.asDynamic().tools.unsafeCast<DataLoaderTools>()
-            val (buttonClickValues, setValues) = useState<List<Int>?>(null)
+            val state = useState<List<Int>?>(null)
+            val buttonClickValues = state.component1()
+            val setValues = state.component2()
             button {
                 +"Button"
                 onClick = {

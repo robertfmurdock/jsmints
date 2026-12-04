@@ -83,6 +83,7 @@ dependencies {
 kotlin {
     compilerOptions {
         allWarningsAsErrors = true
+        freeCompilerArgs.add("-Xname-based-destructuring=name-mismatch")
     }
     jvmToolchain {
         languageVersion.set(JavaLanguageVersion.of(17))

@@ -23,6 +23,8 @@ The Gradle audit found deferred configuration, eager task configuration, and wra
 - [x] **Recommendation — switch the root wrapper to `bin`.** Regenerated the Gradle 9.9.1 wrapper and updated the scheduled workflow to request `bin`. Pinned the published distribution checksum, verified the wrapper JAR against Gradle’s published hash, and ran `tasks` before and after. [Gradle guidance](https://docs.gradle.org/current/userguide/best_practices_performance.html#prefer_bin_distribution)
 - [x] **Recommendation — reduce reliance on generated Kotlin task names in WDIO.** Use the compilation and development binary task providers. Direct fixture `e2eRun` scheduled the link and resource tasks and passed in Chrome and Firefox. Both WDIO TestKit cases passed. [Gradle guidance](https://docs.gradle.org/current/userguide/best_practices_tasks.html#dont_hardcode_task_names)
 
+- [x] Set Gradle warning mode to fail by default in the root build. The Java 21 composite `check` passed without a command-line warning-mode override, including browser fixtures. Standalone included builds retain their own Gradle defaults.
+
 ## Verification and release
 
 - Keep commits focused on one independently verifiable change. Update this checklist in the same change as the fix. Check off an item after verification and record the check that passed. For partial work, record what remains under the open item. Split the six callbacks across commits where possible.
@@ -61,6 +63,7 @@ The audit was static. Runtime behavior and wrapper binary integrity are verifica
 - [x] Remove the redundant convention-build Kotlin stdlib declaration. Both final compile and runtime dependency graphs matched the baseline. Retained and documented the published plugin build declaration because removing it downgraded runtime stdlib from 2.4.21 to 2.4.0.
 - [x] Describe and group NCU and WDIO preparation tasks. The disposable NCU consumer showed its description and dependency-management group in task help. All three WDIO preparation tasks appeared in the verification task listing. Final Java 21 `assemble check` and the three TestKit cases passed with configuration caching enabled; Chrome and Firefox passed.
 - [x] Resolve Kotlin 2.5 and composite-build warnings. Migrate npm declarations, refresh the Yarn locks, and scope dashboard inputs to the test-results directories. `assemble check --warning-mode fail` passed with the same 381 passing tests in the dashboard summary. A fresh WDIO run passed in Chrome and Firefox without the Node deprecation.
+- [x] Enable the name-based destructuring migration diagnostic in the Kotlin JS, JVM processor, and Gradle plugin builds. Keep warnings fatal and preserve positional behavior through explicit property or component access where the lint parser rejects square brackets. The full Java 21 `check --warning-mode fail` passed with the browser fixture on alternate ports.
 
 ## Release regression follow-up
 

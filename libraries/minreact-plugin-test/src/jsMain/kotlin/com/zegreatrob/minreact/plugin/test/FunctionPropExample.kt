@@ -13,7 +13,9 @@ external interface FunctionPropExampleProps : Props {
 
 @ReactFunc
 val FunctionPropExample by nfc<FunctionPropExampleProps> { props ->
-    val (state, setState) = useState(false)
+    val stateInstance = useState(false)
+    val state = stateInstance.component1()
+    val setState = stateInstance.component2()
     div { +"FunctionPropExample" }
     div { +props.children({ setState(true) }) }
     if (state) {

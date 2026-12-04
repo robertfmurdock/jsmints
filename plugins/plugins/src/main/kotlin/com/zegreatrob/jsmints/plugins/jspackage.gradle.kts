@@ -15,15 +15,15 @@ val jspackage = project.extensions.create("jspackage", JsPackageExtension::class
 kotlin.sourceSets {
     named("jsMain") {
         dependencies {
-            jspackage.dependencies()?.forEach { (name, version) ->
-                npm(name, version.asText())
+            jspackage.dependencies()?.forEach { dependency ->
+                npm(dependency.first, dependency.second.asText())
             }
         }
     }
     named("jsTest") {
         dependencies {
-            jspackage.devDependencies()?.forEach { (name, version) ->
-                npm(name, version.asText())
+            jspackage.devDependencies()?.forEach { dependency ->
+                npm(dependency.first, dependency.second.asText())
             }
         }
     }

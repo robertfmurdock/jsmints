@@ -15,6 +15,7 @@ kotlin {
 
     compilerOptions {
         allWarningsAsErrors = true
+        freeCompilerArgs.add("-Xname-based-destructuring=name-mismatch")
     }
 }
 

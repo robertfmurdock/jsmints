@@ -20,9 +20,9 @@ class UserInteractionsTest {
         val forward = document.activeElement
         actor.tab(shift = true)
         forward to document.activeElement
-    } verify { (forward, backward) ->
-        forward.assertIsEqualTo(second)
-        backward.assertIsEqualTo(first)
+    } verify { result ->
+        result.first.assertIsEqualTo(second)
+        result.second.assertIsEqualTo(first)
     }
 
     @Test
@@ -71,9 +71,9 @@ class UserInteractionsTest {
         val visibleOnHover = !panel.hidden
         actor.unhover(first)
         visibleOnHover to panel.hidden
-    } verify { (visibleOnHover, hiddenAfterUnhover) ->
-        visibleOnHover.assertIsEqualTo(true)
-        hiddenAfterUnhover.assertIsEqualTo(true)
+    } verify { result ->
+        result.first.assertIsEqualTo(true)
+        result.second.assertIsEqualTo(true)
     }
 
     @Test

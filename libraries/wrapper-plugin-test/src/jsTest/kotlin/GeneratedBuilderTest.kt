@@ -30,8 +30,8 @@ class GeneratedBuilderTest {
         val inputNumber = 7
     }) exercise {
         ExampleJavascriptObject(inputString, inputNumber)
-    } verify { (firstThing, optionalThing) ->
-        firstThing.assertIsEqualTo(inputString)
-        optionalThing.assertIsEqualTo(inputNumber)
+    } verify { result ->
+        result.component1().assertIsEqualTo(inputString)
+        result.component2().assertIsEqualTo(inputNumber)
     }
 }

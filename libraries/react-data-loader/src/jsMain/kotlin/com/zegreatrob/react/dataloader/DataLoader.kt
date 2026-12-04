@@ -22,8 +22,13 @@ external interface DataLoaderProps<D> : Props {
 
 @ReactFunc
 val DataLoader: FC<DataLoaderProps<Any?>> by nfc { props ->
-    val (getDataAsync, errorData, injectedScope, child) = props
-    val (state, setState) = useState<DataLoadState<Any?>> { EmptyState() }
+    val getDataAsync = props.getDataAsync
+    val errorData = props.errorData
+    val injectedScope = props.scope
+    val child = props.child
+    val stateInstance = useState<DataLoadState<Any?>> { EmptyState() }
+    val state = stateInstance.component1()
+    val setState = stateInstance.component2()
     val scope = injectedScope ?: useScope("Data load")
 
     if (state is EmptyState) {

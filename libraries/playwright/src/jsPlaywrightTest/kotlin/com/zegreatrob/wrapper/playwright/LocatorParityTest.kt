@@ -85,11 +85,11 @@ class LocatorParityTest {
     }
 
     private fun queryFailures(index: Int, expected: String, query: suspend Locator.() -> Any?) = queryFixture(index, { runCatching { query() }.exceptionOrNull()?.message.orEmpty() }) verify { results ->
-        results.forEach { (family, message) -> assertContains(message, expected, message = family) }
+        results.forEach { (key, value) -> assertContains(value, expected, message = key) }
     }
 
     private fun <T> queryFixture(index: Int, query: suspend Locator.() -> T) = paritySetup exercise {
-        mapValues { (_, locators) -> query(locators[index]) }
+        mapValues { entry -> query(entry.value[index]) }
     }
 
     private val paritySetup get() = playwrightSetup { page ->

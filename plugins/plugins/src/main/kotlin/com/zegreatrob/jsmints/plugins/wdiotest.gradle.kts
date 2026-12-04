@@ -102,12 +102,12 @@ tasks {
             pluginResource: URL,
             tokens: Map<String, Property<String>> = mapOf(),
         ) {
-            val tokenValues = tokens.mapValues { (_, value) -> value.orElse("") }
-            tokenValues.forEach { (token, value) -> inputs.property(token, value) }
+            val tokenValues = tokens.mapValues { entry -> entry.value.orElse("") }
+            tokenValues.forEach { (key, value) -> inputs.property(key, value) }
             from(option.whenEnabledUseFile(pluginResource)) {
                 rename { pluginResource.path.substringAfterLast('/') }
                 eachFile {
-                    val replacements = tokenValues.mapValues { (_, value) -> value.get() }
+                    val replacements = tokenValues.mapValues { entry -> entry.value.get() }
                     filter<ReplaceTokens>("tokens" to (replacements + ("HEADLESS" to headless.get())))
                 }
             }

@@ -16,6 +16,7 @@ kotlin {
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
     compilerOptions {
         allWarningsAsErrors = true
+        freeCompilerArgs.add("-Xname-based-destructuring=name-mismatch")
     }
     js {
         nodejs {
