@@ -117,6 +117,10 @@ tasks {
                 .serializeNulls()
                 .create()
             val packageJson = gson.fromJson(contents, JsonElement::class.java)
+            // Local so the lambda captures no script instance, which the configuration cache rejects.
+            fun JsonElement.dependency(name: String) = asJsonObject.getAsJsonObject("dependencies")
+                .getAsJsonPrimitive(name)
+                .asString
             mapOf(
                 "JSMINTS_BOM_VERSION" to bomVersion,
                 "NCU_VERSION" to packageJson.dependency("npm-check-updates"),
@@ -199,7 +203,3 @@ publishing.publications.withType<MavenPublication>().configureEach {
         developerConnection.set("git@github.com:robertfmurdock/jsmints.git")
     }
 }
-
-fun JsonElement.dependency(name: String) = this.asJsonObject.getAsJsonObject("dependencies")
-    .getAsJsonPrimitive(name)
-    .asString
