@@ -24,6 +24,7 @@ The Gradle audit found deferred configuration, eager task configuration, and wra
 - [x] **Recommendation — reduce reliance on generated Kotlin task names in WDIO.** Use the compilation and development binary task providers. Direct fixture `e2eRun` scheduled the link and resource tasks and passed in Chrome and Firefox. Both WDIO TestKit cases passed. [Gradle guidance](https://docs.gradle.org/current/userguide/best_practices_tasks.html#dont_hardcode_task_names)
 
 - [x] Set Gradle warning mode to fail by default in the root build. The Java 21 composite `check` passed without a command-line warning-mode override, including browser fixtures. Standalone included builds retain their own Gradle defaults.
+- [ ] Remove the `--warning-mode=summary` override from the `versionCatalogUpdate` step in `.github/workflows/gradle-update.yml`. The version catalog update plugin (1.1.2, the latest release) calls the deprecated `Configuration.setVisible`, which fails the build under the default fail mode after the catalogs are written. Drop the override once a plugin release stops calling it.
 
 ## Verification and release
 

@@ -25,7 +25,7 @@ jobs:
         with:
           cache-read-only: true
       - name: Update Deps
-        run: ./gradlew versionCatalogUpdate --no-configuration-cache
+        run: ./gradlew versionCatalogUpdate --no-configuration-cache --warning-mode=summary
       - name: Clean
         run: ./gradlew clean
       - name: Update Yarn Lock
