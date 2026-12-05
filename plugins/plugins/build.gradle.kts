@@ -92,6 +92,10 @@ kotlin {
 
 tasks {
     check { dependsOn(named("functionalTest")) }
+    pluginUnderTestMetadata {
+        // TestKit fingerprints this classpath; a jar avoids racing on loose class files in build/classes.
+        pluginClasspath.setFrom(jar, configurations.runtimeClasspath)
+    }
     withType<FormatTask> {
         exclude { spec -> spec.file.absolutePath.contains("generated-sources") }
     }
