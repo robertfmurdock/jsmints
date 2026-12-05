@@ -1,0 +1,19 @@
+name: Autorebase
+on:
+  push:
+    branches:
+      - master
+jobs:
+  auto-rebase:
+    name: AutoRebase
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rebase opted-in pull requests
+        env:
+          # PAT so the rebased branch triggers CI (GITHUB_TOKEN pushes do not).
+          GH_TOKEN: ${{ secrets.TESTMINTS_PAT }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for pr in $(gh pr list --label autorebase:opt-in --json number --jq '.[].number'); do
+            gh pr update-branch "$pr" --rebase || echo "::warning::Could not rebase #$pr"
+          done

@@ -37,6 +37,7 @@ jobs:
           branch: "cpr-gradle-update/${{github.job}}/${{github.run_id}}"
           commit-message: "[patch] ${{github.workflow}}"
           token: ${{ secrets.TESTMINTS_PAT }}
+          labels: autorebase:opt-in
           delete-branch: true
       - name: Enable Pull Request Automerge
         if: steps.cpr.outputs.pull-request-operation == 'created'
