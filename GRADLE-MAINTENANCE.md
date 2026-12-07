@@ -118,3 +118,62 @@ settling on an implementation.
 - Retained direct React because `DataLoaderProps` and `DataLoader` expose React types. Moved the direct React DOM declaration from main to test, where its imports occur. Compile/test dependency graphs matched the baseline. The POM and module metadata changed only by removing the direct runtime React DOM edge; `minreact` still exports it transitively. DataLoader tests passed.
 
 - Combined gate for the five remaining cleanup items passed on Java 21 and Gradle 9.9.1 with two workers and configuration caching enabled. `assemble check`, four TestKit cases, and fresh Chrome and Firefox runs passed. The working tree contains no temporary probes or generated-source formatting changes.
+
+## Dependabot remediation
+
+- [x] Enable Dependabot alerts and establish the baseline. On December 7, 2026,
+  GitHub reported 282 open npm alerts (5 critical, 127 high, 119 medium, 31 low).
+  The browser fixture Yarn lock accounted for 69, the libraries Yarn lock for
+  53, and the obsolete libraries npm lock for 160. Both active Gradle builds
+  restore and store Yarn locks. The update workflow also refreshes Yarn, so
+  the retired npm lock was removed. [Dependabot dashboard](https://github.com/robertfmurdock/jsmints/security/dependabot)
+- [x] Regenerate the active locks through `./gradlew kotlinUpgradeYarnLock`.
+  A fresh resolution picked up in-range fixes including cross-spawn 7.1.2,
+  brace-expansion 1.1.22 and 5.1.4, and undici 7.30.5 and 8.14.1. The new
+  [convention](convention-plugins/src/main/kotlin/com/zegreatrob/jsmints/plugins/js-dependency-remediation.gradle.kts)
+  tracks the scoped Yarn resolutions as inputs to generated manifests. It
+  preserves the Kotlin-selected Mocha 11.8.0 in the fixture and KFC-selected
+  Mocha 12.0.0-beta-10 in libraries. Mocha now resolves diff 9.0.0, glob
+  14.0.8, minimatch 11.0.11, and serialize-javascript 7.1.5. Karma webpack and
+  readdir-glob also resolve minimatch 11.0.11. Review the scopes on runner and
+  adapter upgrades. Remove each when a clean lock refresh resolves outside
+  the current advisory ranges and the Node, Karma, and WDIO checks still pass.
+- [x] Remove the distribution checksum plugin from both Gradle builds.
+  The [wrapper workflow](.github/workflows/update-gradle-wrapper.yml) passes
+  Gradle's official SHA-256 to the native wrapper task and validates both
+  checked-in wrappers. Both existing distribution and JAR hashes matched
+  Gradle's published checksums. A temporary project also regenerated the
+  Gradle 9.9.3 wrapper with the new command.
+- [x] Upgrade Bouncy Castle 1.84 to 1.87 on Kotlin's publication helper
+  classpath. The [publishing convention](convention-plugins/src/main/kotlin/com/zegreatrob/jsmints/plugins/publish.gradle.kts)
+  and [standalone plugin build](plugins/plugins/build.gradle.kts) scope
+  the change to `kotlinBouncyCastleConfiguration`. Remove each rule when the
+  corresponding Kotlin helper resolves matching versions outside the advisory
+  ranges. [GHSA-qp49-qgx5-5m26](https://github.com/advisories/GHSA-qp49-qgx5-5m26)
+  [GHSA-9pwp-9qqc-pr26](https://github.com/advisories/GHSA-9pwp-9qqc-pr26)
+- [ ] Replace the legacy glob 7 paths when Karma, rimraf, and copyfiles can run
+  with a patched glob. The fixture and WDIO reporter tooling still use the
+  old callable, callback, and synchronous `Glob` interfaces. The compatible
+  7.x line has no patched release for this advisory. Keep the reports open
+  while upgrading or replacing those callers. [Fixture alert #69](https://github.com/robertfmurdock/jsmints/security/dependabot/69)
+  [Libraries alert #293](https://github.com/robertfmurdock/jsmints/security/dependabot/293)
+- [ ] Revisit the optional WDIO timeline reporter when it updates Jimp or can
+  be replaced. Jimp 0.14 uses phin's old callback API. A trial upgrade to
+  Jimp 0.22.12 dropped that phin path but added vulnerable file-type 16.5.4
+  to both installations, so the candidate was reverted.
+  [Phin alert #241](https://github.com/robertfmurdock/jsmints/security/dependabot/241)
+  [File-type advisory](https://github.com/advisories/GHSA-5v7r-6r5c-r473)
+
+The regenerated locks and removed manifest clear 279 of the 282 baseline
+alerts locally. The remaining three also appear in the npm registry audit.
+No alerts were dismissed. The GitHub dashboard reflects the default-branch
+scan after the changes land.
+
+The final Gradle dependency snapshot excluded the checksum plugin, OkHttp,
+Okio, and Bouncy Castle 1.84. It resolved all four Bouncy Castle modules at
+1.87. The repeat lock refresh reproduced both files byte for byte. The Java 21
+`assemble check dashboardTestSummary` run exercised the Node, Karma,
+Playwright, and WDIO suites. After removing results from retired local
+Playwright tasks, the dashboard reported 324 passing tests (184 libraries,
+135 fixture, 5 plugin functional), matching the previous master build.
+[Baseline build](https://github.com/robertfmurdock/jsmints/actions/runs/47709927175)

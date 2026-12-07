@@ -20,7 +20,26 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: current
-      - run: gradle wrapper --distribution-type bin
+      - name: Regenerate root wrapper with the official checksum
+        shell: bash
+        run: |
+          version=$(gradle --version | awk '/^Gradle / { print $2 }')
+          checksum=$(curl -fsSL "https://services.gradle.org/distributions/gradle-${version}-bin.zip.sha256")
+          [[ "$checksum" =~ ^[0-9a-f]{64}$ ]]
+          gradle wrapper --gradle-version "$version" --distribution-type bin --gradle-distribution-sha256-sum "$checksum"
+      - uses: gradle/actions/wrapper-validation@v6
+      - name: Verify distribution checksums
+        shell: bash
+        run: |
+          for properties in {,libraries/}gradle/wrapper/gradle-wrapper.properties; do
+            distribution=$(sed -n 's|^distributionUrl=https\\://services.gradle.org/distributions/||p' "$properties")
+            expected=$(curl -fsSL "https://services.gradle.org/distributions/${distribution}.sha256")
+            actual=$(sed -n 's/^distributionSha256Sum=//p' "$properties")
+            [[ "$expected" =~ ^[0-9a-f]{64}$ && "$actual" == "$expected" ]] || {
+              echo "Distribution checksum mismatch in $properties."
+              exit 1
+            }
+          done
       - name: Create Pull Request
         id: cpr
         uses: peter-evans/create-pull-request@v7

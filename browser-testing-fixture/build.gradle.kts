@@ -3,6 +3,7 @@ import org.jetbrains.kotlin.gradle.targets.js.ir.JsIrBinary
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsEnvSpec
 
 plugins {
+    id("com.zegreatrob.jsmints.plugins.js-dependency-remediation")
     alias(rootLibs.plugins.com.zegreatrob.tools.dashboard.test.summary)
     id("com.zegreatrob.jsmints.plugins.js2")
     id("com.zegreatrob.jsmints.plugins.wdiotest")

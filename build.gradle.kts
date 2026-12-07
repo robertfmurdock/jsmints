@@ -4,7 +4,6 @@ import javax.inject.Inject
 
 plugins {
     alias(libs.plugins.com.zegreatrob.tools.dashboard.test.summary)
-    alias(libs.plugins.com.github.sghill.distribution.sha)
     id("com.zegreatrob.jsmints.plugins.versioning")
     alias(libs.plugins.com.zegreatrob.tools.tagger)
     alias(libs.plugins.com.zegreatrob.tools.digger)

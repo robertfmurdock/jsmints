@@ -14,6 +14,15 @@ plugins {
     signing
 }
 
+// The standalone plugin build also resolves Kotlin's publication helper classpath.
+configurations.matching { it.name == "kotlinBouncyCastleConfiguration" }.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.bouncycastle" && requested.version == "1.84") {
+            useVersion("1.87")
+        }
+    }
+}
+
 dependencies {
     // Keep the runtime stdlib aligned with the Kotlin compiler used for this plugin.
     implementation(kotlin("stdlib"))
