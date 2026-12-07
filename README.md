@@ -79,9 +79,10 @@ The WDIO plugin tracks its generated test files, runner, and WDIO configuration.
 
 #### Running the repository’s WDIO fixture
 
-The fixture uses host ports 80 and 443 by default. If another local service uses
-either port, set `JSMINTS_WDIO_HTTP_PORT` and `JSMINTS_WDIO_HTTPS_PORT` to
-available ports. The fixture URL follows the HTTPS port automatically.
+The fixture uses host ports 28080 (HTTP) and 28443 (HTTPS) by default.
+If a port is already in use, set `JSMINTS_WDIO_HTTP_PORT` and
+`JSMINTS_WDIO_HTTPS_PORT` to available ports. The fixture URL follows the
+HTTPS port automatically and defaults to `https://static.localhost:28443`.
 
 ```sh
 JSMINTS_WDIO_HTTP_PORT=18080 JSMINTS_WDIO_HTTPS_PORT=18443 \

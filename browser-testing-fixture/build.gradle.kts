@@ -49,7 +49,7 @@ extensions.configure<NodeJsEnvSpec> {
 val wdioHttpsPort = providers.environmentVariable("JSMINTS_WDIO_HTTPS_PORT")
     .filter { it.isNotEmpty() }
     .map { it.toInt() }
-    .orElse(443)
+    .orElse(28443)
 
 val wdioBaseUrl = wdioHttpsPort.map { port ->
     if (port == 443) "https://static.localhost" else "https://static.localhost:$port"
