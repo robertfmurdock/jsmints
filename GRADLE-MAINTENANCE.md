@@ -164,10 +164,11 @@ settling on an implementation.
   [Phin alert #241](https://github.com/robertfmurdock/jsmints/security/dependabot/241)
   [File-type advisory](https://github.com/advisories/GHSA-5v7r-6r5c-r473)
 
-The regenerated locks and removed manifest clear 279 of the 282 baseline
-alerts locally. The remaining three also appear in the npm registry audit.
-No alerts were dismissed. The GitHub dashboard reflects the default-branch
-scan after the changes land.
+- [x] Verify the default-branch rescan. On December 7, 2026, GitHub marked
+  279 of the 282 baseline alerts fixed after indexing the changes on
+  `master` at `55ea15f4`. This closed all five critical and all 127 high
+  alerts. The three medium alerts above (#69, #241, and #293) remained open
+  and matched the npm registry audit. [Dependabot dashboard](https://github.com/robertfmurdock/jsmints/security/dependabot)
 
 The final Gradle dependency snapshot excluded the checksum plugin, OkHttp,
 Okio, and Bouncy Castle 1.84. It resolved all four Bouncy Castle modules at
@@ -177,3 +178,8 @@ Playwright, and WDIO suites. After removing results from retired local
 Playwright tasks, the dashboard reported 324 passing tests (184 libraries,
 135 fixture, 5 plugin functional), matching the previous master build.
 [Baseline build](https://github.com/robertfmurdock/jsmints/actions/runs/47709927175)
+
+The master workflow for `55ea15f4` also reported 324 passing tests and
+completed its Build and Release steps. The browser fixture passed with its
+new default host ports, 28080 for HTTP and 28443 for HTTPS. Compose also
+honored the existing port overrides. [Master build](https://github.com/robertfmurdock/jsmints/actions/runs/47925458675)
