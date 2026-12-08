@@ -145,11 +145,12 @@ settling on an implementation.
   Gradle's published checksums. A temporary project also regenerated the
   Gradle 9.9.3 wrapper with the new command.
 - [x] Upgrade Bouncy Castle 1.84 to 1.87 on Kotlin's publication helper
-  classpath. The [publishing convention](convention-plugins/src/main/kotlin/com/zegreatrob/jsmints/plugins/publish.gradle.kts)
-  and [standalone plugin build](plugins/plugins/build.gradle.kts) scope
-  the change to `kotlinBouncyCastleConfiguration`. Remove each rule when the
-  corresponding Kotlin helper resolves matching versions outside the advisory
-  ranges. [GHSA-qp49-qgx5-5m26](https://github.com/advisories/GHSA-qp49-qgx5-5m26)
+  classpath. Both publishing builds use the same
+  [Gradle script](gradle/kotlin-publication-security.gradle.kts), scoped to
+  `kotlinBouncyCastleConfiguration`. The libraries BOM and plugin project
+  each resolved all four Bouncy Castle modules at 1.87. Remove the rule when
+  both Kotlin helpers resolve matching versions outside the advisory ranges.
+  [GHSA-qp49-qgx5-5m26](https://github.com/advisories/GHSA-qp49-qgx5-5m26)
   [GHSA-9pwp-9qqc-pr26](https://github.com/advisories/GHSA-9pwp-9qqc-pr26)
 - [x] Migrate the published `wdiotest` plugin to the official
   `@wdio/html-reporter` at 10.2.0, matching the WDIO runner. The dependency BOM
@@ -209,3 +210,17 @@ A separate run with `htmlReporter=false` kept Allure enabled and verified
 that the HTML fragment, direct npm dependency, and aggregate were absent.
 The Java 21 `./gradlew assemble check dashboardTestSummary` gate passed
 with 324 tests passed, zero failures, and zero skips.
+
+- [x] Move reporter npm selection from `afterEvaluate` to dependency
+  resolution. TestKit generates the manifest with HTML enabled by default
+  and then disabled, verifies that Allure stays enabled, and checks that
+  timeline can be enabled independently. Temporarily coupling HTML to Allure
+  made the disabled-manifest assertion fail.
+- [x] Wire generated plugin version sources into the Kotlin source set
+  through `copyTemplates`. Standalone plugin `check` regenerated the missing
+  sources, and the next run reused the configuration cache.
+
+The follow-up Java 21 `assemble check dashboardTestSummary` gate reused
+the configuration cache and passed all 325 tests. WDIO generated its HTML
+aggregate with 128 passing tests across Chrome and Firefox, and Allure
+generated its report in the same run.

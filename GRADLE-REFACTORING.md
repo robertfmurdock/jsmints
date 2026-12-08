@@ -14,6 +14,12 @@ Make the WDIO, KSP, and publishing build logic easier to change in small steps w
 
 Keep each slice independently reviewable. Run focused verification before the Java 21 aggregate build, using configurable fixture ports and Gradle outside the restricted environment for browser runs. Follow the existing release markers for local commits. Record decisions, friction, and any change of direction here with the slice that prompted them.
 
+## Reporter migration audit follow-up
+
+- Register reporter npm dependencies as the E2E configuration resolves. Kotlin 2.5 registers dependencies when `npm()` is called, so wrapping its return value with Gradle's `addAllLater` still included disabled reporters. Its provider overload requires a version even when a reporter is disabled. Keep the flag reads in `withDependencies`, where Kotlin needs the selected packages to build the npm manifest.
+- Share the Bouncy Castle rule as a Gradle script used by both publishing builds. Applying a precompiled convention from the existing convention build pulled Kotlin 2.5 onto the standalone plugin build's script classpath and failed its compiler checks. The shared script keeps each build's compiler selection intact.
+- Feed `copyTemplates` directly into the Kotlin source set. Both the generator and compilation ran after moving the generated directory aside, and the regenerated `PluginVersions.kt` matched byte for byte.
+
 ## Decision log
 
 - Start with KSP because the duplicated behavior is small and both selection paths have existing verification. Establish durable WDIO override coverage before moving launch behavior.

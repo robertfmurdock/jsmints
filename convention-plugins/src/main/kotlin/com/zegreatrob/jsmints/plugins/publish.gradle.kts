@@ -10,16 +10,9 @@ plugins {
     signing
 }
 
-group = "com.zegreatrob.jsmints"
+apply(from = rootProject.file("../gradle/kotlin-publication-security.gradle.kts"))
 
-// Keep Kotlin's publication helpers on a patched, matching set of Bouncy Castle modules.
-configurations.matching { it.name == "kotlinBouncyCastleConfiguration" }.configureEach {
-    resolutionStrategy.eachDependency {
-        if (requested.group == "org.bouncycastle" && requested.version == "1.84") {
-            useVersion("1.87")
-        }
-    }
-}
+group = "com.zegreatrob.jsmints"
 
 pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
     extensions.configure<KotlinMultiplatformExtension> {

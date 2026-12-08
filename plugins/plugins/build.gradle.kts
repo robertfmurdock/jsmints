@@ -14,14 +14,7 @@ plugins {
     signing
 }
 
-// The standalone plugin build also resolves Kotlin's publication helper classpath.
-configurations.matching { it.name == "kotlinBouncyCastleConfiguration" }.configureEach {
-    resolutionStrategy.eachDependency {
-        if (requested.group == "org.bouncycastle" && requested.version == "1.84") {
-            useVersion("1.87")
-        }
-    }
-}
+apply(from = rootProject.file("../gradle/kotlin-publication-security.gradle.kts"))
 
 dependencies {
     // Keep the runtime stdlib aligned with the Kotlin compiler used for this plugin.
@@ -87,6 +80,7 @@ testing {
 dependencies {
     add("functionalTestImplementation", gradleTestKit())
     add("functionalTestImplementation", libs.junit)
+    add("functionalTestImplementation", libs.com.fasterxml.jackson.core.jackson.databind)
 }
 
 kotlin {
@@ -112,6 +106,8 @@ tasks {
         exclude { spec -> spec.file.absolutePath.contains("generated-sources") }
     }
     val copyTemplates = register<Copy>("copyTemplates") {
+        group = "build"
+        description = "Generates Kotlin plugin version constants from the dependency BOM."
         inputs.property("version", rootProject.version)
         filteringCharset = "UTF-8"
 
@@ -147,9 +143,6 @@ tasks {
         }
         into(project.layout.buildDirectory.dir("generated-sources/templates/kotlin/main"))
     }
-    compileKotlin {
-        dependsOn(copyTemplates)
-    }
     val projectResultPath = rootProject.layout.buildDirectory
         .dir("test-output/${project.path}/results".replace(":", "/"))
     register<Copy>("collectResults") {
@@ -162,10 +155,8 @@ tasks {
     }
 
 
-    sourceSets {
-        main {
-            java.srcDirs(copyTemplates)
-        }
+    kotlin.sourceSets.named("main") {
+        kotlin.srcDir(copyTemplates)
     }
 }
 

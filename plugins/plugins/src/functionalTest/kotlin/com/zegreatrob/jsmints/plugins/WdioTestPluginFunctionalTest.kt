@@ -1,8 +1,10 @@
 package com.zegreatrob.jsmints.plugins
 
+import com.fasterxml.jackson.databind.ObjectMapper
 import org.gradle.testkit.runner.GradleRunner
 import org.gradle.testkit.runner.TaskOutcome
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -15,6 +17,59 @@ import java.util.zip.ZipOutputStream
 class WdioTestPluginFunctionalTest {
     @get:Rule
     val testProjectDir = TemporaryFolder()
+
+    @Test
+    fun `disabling HTML changes the npm manifest independently of other reporters`() {
+        val root = testProjectDir.root
+        testProjectDir.newFile("settings.gradle.kts").writeText("rootProject.name = \"wdio-reporters\"")
+        testProjectDir.newFile("build.gradle.kts").writeText(
+            """
+            plugins {
+                id("com.zegreatrob.jsmints.plugins.wdiotest")
+            }
+
+            kotlin {
+                js {
+                    nodejs()
+                }
+            }
+
+            wdioTest {
+                baseUrl.set("http://localhost")
+                allureReporter.set(true)
+                if (providers.gradleProperty("disableHtml").isPresent) {
+                    htmlReporter.set(false)
+                    timelineReporter.set(true)
+                }
+            }
+
+            configurations.named("jsE2eTestImplementation") {
+                exclude(group = "com.zegreatrob.jsmints", module = "wdio-testing-library")
+                exclude(group = "com.zegreatrob.jsmints", module = "wdiorunner")
+            }
+            """.trimIndent(),
+        )
+
+        val runner = GradleRunner.create().withProjectDir(root).withPluginClasspath()
+        val manifest = root.resolve("build/js/packages/wdio-reporters-e2eTest/package.json")
+        val mapper = ObjectMapper()
+
+        runner.withArguments("jsE2eTestPackageJson", "--configuration-cache").build()
+
+        val defaults = mapper.readTree(manifest)["dependencies"]
+        assertTrue(defaults.has("@wdio/html-reporter"))
+        assertTrue(defaults.has("@wdio/allure-reporter"))
+        assertTrue(defaults.has("allure-commandline"))
+        assertFalse(defaults.has("wdio-timeline-reporter"))
+
+        runner.withArguments("jsE2eTestPackageJson", "--configuration-cache", "-PdisableHtml").build()
+
+        val htmlDisabled = mapper.readTree(manifest)["dependencies"]
+        assertFalse(htmlDisabled.has("@wdio/html-reporter"))
+        assertTrue(htmlDisabled.has("@wdio/allure-reporter"))
+        assertTrue(htmlDisabled.has("allure-commandline"))
+        assertTrue(htmlDisabled.has("wdio-timeline-reporter"))
+    }
 
     @Test
     fun `e2e subproject uses the root kotlin npm install task`() {

@@ -54,18 +54,22 @@ dependencies {
     }
 }
 
-// Reporter flags are configured by consumers before registering the selected npm packages.
-afterEvaluate {
-    e2eCompilation.defaultSourceSet.dependencies {
-        if (wdioTest.htmlReporter.get()) {
-            npm("@wdio/html-reporter", PluginVersions.wdioHtmlReporterVersion)
-        }
-        if (wdioTest.timelineReporter.get()) {
-            npm("wdio-timeline-reporter", PluginVersions.wdioTimelineReporterVersion)
-        }
-        if (wdioTest.allureReporter.get()) {
-            npm("@wdio/allure-reporter", PluginVersions.wdioAllureReporterVersion)
-            npm("allure-commandline", PluginVersions.allureCLIVersion)
+val e2eSourceSet = e2eCompilation.defaultSourceSet
+configurations.named(e2eSourceSet.implementationConfigurationName) {
+    // Kotlin collects npm declarations separately from Gradle's dependency set.
+    // Select reporters when the compilation's npm configuration resolves.
+    withDependencies {
+        e2eSourceSet.dependencies {
+            if (wdioTest.htmlReporter.get()) {
+                npm("@wdio/html-reporter", PluginVersions.wdioHtmlReporterVersion)
+            }
+            if (wdioTest.timelineReporter.get()) {
+                npm("wdio-timeline-reporter", PluginVersions.wdioTimelineReporterVersion)
+            }
+            if (wdioTest.allureReporter.get()) {
+                npm("@wdio/allure-reporter", PluginVersions.wdioAllureReporterVersion)
+                npm("allure-commandline", PluginVersions.allureCLIVersion)
+            }
         }
     }
 }
