@@ -1,10 +1,10 @@
 import logger from "@wdio/logger";
-import {HtmlReporter, ReportAggregator} from "wdio-html-nice-reporter"
+import {ReportAggregator} from "@wdio/html-reporter"
 
 export function configure(config, directories) {
     const outputDir = directories.reports + "/html/";
     config.reporters.push(
-        [HtmlReporter, {
+        ['html', {
             debug: true,
             outputDir: outputDir,
             filename: 'report.html',
@@ -23,6 +23,7 @@ export function configure(config, directories) {
             filename: 'main-report.html',
             reportTitle: 'Main Report',
             browserName: capabilities.browserName,
+            linkScreenshots: true,
         });
         reportAggregator.clean();
     }

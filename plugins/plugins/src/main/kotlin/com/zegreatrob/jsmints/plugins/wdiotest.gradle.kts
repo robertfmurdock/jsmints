@@ -58,7 +58,7 @@ dependencies {
 afterEvaluate {
     e2eCompilation.defaultSourceSet.dependencies {
         if (wdioTest.htmlReporter.get()) {
-            npm("wdio-html-nice-reporter", PluginVersions.wdioNiceReporterVersion)
+            npm("@wdio/html-reporter", PluginVersions.wdioHtmlReporterVersion)
         }
         if (wdioTest.timelineReporter.get()) {
             npm("wdio-timeline-reporter", PluginVersions.wdioTimelineReporterVersion)

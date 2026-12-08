@@ -151,15 +151,31 @@ settling on an implementation.
   corresponding Kotlin helper resolves matching versions outside the advisory
   ranges. [GHSA-qp49-qgx5-5m26](https://github.com/advisories/GHSA-qp49-qgx5-5m26)
   [GHSA-9pwp-9qqc-pr26](https://github.com/advisories/GHSA-9pwp-9qqc-pr26)
-- [ ] Replace the legacy glob 7 paths when Karma, rimraf, and copyfiles can run
-  with a patched glob. The fixture and WDIO reporter tooling still use the
-  old callable, callback, and synchronous `Glob` interfaces. The compatible
-  7.x line has no patched release for this advisory. Keep the reports open
-  while upgrading or replacing those callers. [Fixture alert #69](https://github.com/robertfmurdock/jsmints/security/dependabot/69)
-  [Libraries alert #293](https://github.com/robertfmurdock/jsmints/security/dependabot/293)
+- [x] Migrate the published `wdiotest` plugin to the official
+  `@wdio/html-reporter` at 10.2.0, matching the WDIO runner. The dependency BOM
+  supplies the generated plugin version, and the WDIO config uses the `html`
+  reporter and its `ReportAggregator`. The `htmlReporter` option stays enabled
+  by default, the aggregate stays at `build/reports/e2e/html/main-report.html`,
+  and screenshots use relative links. The failure hook awaits the PNG write
+  before emitting the screenshot event. Allure chains the existing completion
+  hook so both reports can run, and Allure and timeline retain their own
+  flags. [WDIO migration guide](https://webdriver.io/docs/v10-migration#html-reporter)
+- [x] Regenerate both tracked locks with `./gradlew kotlinUpgradeYarnLock`.
+  Both drop `wdio-html-nice-reporter`, `copyfiles`, and its `glob@^7.0.5`
+  request. The libraries lock has no remaining glob 7 entry, which addresses
+  the dependency path for [libraries alert #293](https://github.com/robertfmurdock/jsmints/security/dependabot/293)
+  pending a default-branch rescan.
+- [ ] Replace the browser fixture's remaining glob 7 callers. The Kotlin
+  Karma fork directly requests `glob@^7.1.7` and pulls in rimraf 3.0.2,
+  which requests `glob@^7.1.3`. karma-webpack 5.0.1 also requests
+  `glob@^7.1.3`. Both selectors still resolve to glob 7.2.3 in the fixture
+  lock, and the installed fixture dependency tree confirms all three paths.
+  The 7.x line has no patched release for this advisory.
+  [Fixture alert #69](https://github.com/robertfmurdock/jsmints/security/dependabot/69)
 - [ ] Revisit the optional WDIO timeline reporter when it updates Jimp or can
-  be replaced. Jimp 0.14 uses phin's old callback API. A trial upgrade to
-  Jimp 0.22.12 dropped that phin path but added vulnerable file-type 16.5.4
+  be replaced. The libraries lock still has the timeline reporter's
+  Jimp 0.14 and phin path. Jimp 0.14 uses phin's old callback API. A trial
+  upgrade to Jimp 0.22.12 dropped that phin path but added vulnerable file-type 16.5.4
   to both installations, so the candidate was reverted.
   [Phin alert #241](https://github.com/robertfmurdock/jsmints/security/dependabot/241)
   [File-type advisory](https://github.com/advisories/GHSA-5v7r-6r5c-r473)
@@ -183,3 +199,13 @@ The master workflow for `55ea15f4` also reported 324 passing tests and
 completed its Build and Release steps. The browser fixture passed with its
 new default host ports, 28080 for HTTP and 28443 for HTTPS. Compose also
 honored the existing port overrides. [Master build](https://github.com/robertfmurdock/jsmints/actions/runs/47925458675)
+
+For the HTML reporter migration, the plugin functional tests and the fixture's
+Karma, Playwright, and WDIO checks passed. The generated `main-report.html`
+included both Chrome and Firefox runs, with 128 passing WDIO tests across the
+two worker reports. An intentional failure in each browser produced two
+relative screenshot links in the aggregate, both resolving to distinct PNGs.
+A separate run with `htmlReporter=false` kept Allure enabled and verified
+that the HTML fragment, direct npm dependency, and aggregate were absent.
+The Java 21 `./gradlew assemble check dashboardTestSummary` gate passed
+with 324 tests passed, zero failures, and zero skips.

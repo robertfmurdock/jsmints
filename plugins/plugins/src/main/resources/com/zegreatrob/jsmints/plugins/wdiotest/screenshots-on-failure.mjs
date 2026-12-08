@@ -1,3 +1,5 @@
+import {randomUUID} from 'node:crypto'
+import {mkdir} from 'node:fs/promises'
 import path from 'path'
 
 export function configure(config, directories) {
@@ -9,9 +11,10 @@ export function configure(config, directories) {
         if (result.passed) {
             return;
         }
-        const timestamp = new Date().getUTCMilliseconds();
-        const filepath = path.join(directories.reports, 'html/screenshots/', timestamp + '.png');
-        browser.saveScreenshot(filepath);
+        const screenshotDir = path.join(directories.reports, 'html/screenshots');
+        await mkdir(screenshotDir, {recursive: true});
+        const filepath = path.join(screenshotDir, randomUUID() + '.png');
+        await browser.saveScreenshot(filepath);
         process.emit('test:screenshot', filepath);
     }
 

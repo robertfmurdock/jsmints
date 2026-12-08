@@ -133,7 +133,7 @@ tasks {
             mapOf(
                 "JSMINTS_BOM_VERSION" to bomVersion,
                 "NCU_VERSION" to packageJson.dependency("npm-check-updates"),
-                "WDIO_NICE_HTML_REPORTER_VERSION" to packageJson.dependency("wdio-html-nice-reporter"),
+                "WDIO_HTML_REPORTER_VERSION" to packageJson.dependency("@wdio/html-reporter"),
                 "WDIO_TIMELINE_REPORTER_VERSION" to packageJson.dependency("wdio-timeline-reporter"),
                 "WDIO_ALLURE_REPORTER_VERSION" to packageJson.dependency("@wdio/allure-reporter"),
                 "ALLURE_CLI_VERSION" to packageJson.dependency("allure-commandline"),

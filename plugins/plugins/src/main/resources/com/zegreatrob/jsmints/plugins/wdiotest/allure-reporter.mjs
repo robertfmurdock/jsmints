@@ -21,7 +21,11 @@ export function configure(config, directories) {
         }
         await browser.takeScreenshot();
     }
-    config.onComplete = function () {
+    const previousOnComplete = config.onComplete
+    config.onComplete = async function () {
+        if (previousOnComplete) {
+            await previousOnComplete.apply(this, arguments)
+        }
         const timeLabel = "allure report generation";
         console.time(timeLabel)
         const generation = allure(
