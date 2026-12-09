@@ -15,6 +15,17 @@ and log decisions, verification, and changes of direction alongside the work.
 Run `git add` and `git commit` as separate, standalone commands so Codex
 can match their saved approvals. Run file edits and verification separately.
 
+## Keep solutions simple
+
+Build the simplest solution that addresses the observed problem. Added
+complexity has a cost: do not add classification, filtering, or special-case
+handling to optimize rare cases unless that cost is justified. Accept small,
+bounded inefficiencies, such as an extra retry or a redundant run, over
+machinery that brings its own failure modes. Ask about narrowing or elaborating
+the simple version only when its costs feel substantially impactful; most are
+not worth a question. Frame such questions neutrally ("Is the general version
+OK, or should this cover only X?"), not as a downside of the simple version.
+
 ## Running Gradle on the agent host
 
 Run `./gradlew` directly from the repository working directory using the
