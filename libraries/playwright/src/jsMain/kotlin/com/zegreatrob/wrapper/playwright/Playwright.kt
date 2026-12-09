@@ -41,24 +41,29 @@ class Browser internal constructor(val native: JsBrowser) {
 }
 
 class BrowserContext internal constructor(val native: JsBrowserContext) {
+    internal var isTracing: Boolean = false
+        private set
+
     suspend fun startTracing() {
         native.tracing.start(json("screenshots" to true, "snapshots" to true)).await()
+        isTracing = true
     }
 
     suspend fun stopTracing(path: String? = null) {
         val options = json()
         path?.let { options["path"] = it }
         native.tracing.stop(options).await()
+        isTracing = false
     }
 
-    suspend fun newPage(): Page = Page(native.newPage().await())
+    suspend fun newPage(): Page = Page(native.newPage().await(), this)
 
     suspend fun close() {
         native.close().await()
     }
 }
 
-class Page internal constructor(val native: JsPage) {
+class Page internal constructor(val native: JsPage, val context: BrowserContext) {
     val url: String get() = native.url()
 
     suspend fun goto(url: String) {

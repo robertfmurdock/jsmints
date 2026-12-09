@@ -63,6 +63,107 @@ class PlaywrightRunnerTest {
     }
 
     @Test
+    fun delayedTraceRetainsOnlyTheRecordingAndTheNextScenarioGetsAFreshContext() = traceSetup.with({ directory ->
+        object {
+            val tracePath = path.join(directory, "delayed.zip")
+            val failure = IllegalStateException("recorded step failed")
+            val setupUrl = "about:blank#synthetic-setup"
+            val recordedUrl = "about:blank#recorded-step"
+        }
+    }) exercise {
+        lateinit var openedPage: Page
+        val scenario = playwrightSetupFrom(
+            run = { scenario ->
+                playwrightTest(startTracingAutomatically = false, failureTracePath = tracePath, scenario = scenario)
+            },
+        ) { page ->
+            asyncSetup(page) {
+                openedPage = this
+                goto(setupUrl)
+                context.startTracing()
+            }
+        } exercise {
+            assertEquals(setupUrl, url, "Expected setup navigation before the recorded step")
+            goto(recordedUrl)
+            throw failure
+        } verify {}
+        val scenarioFailure = runCatching { scenario.await() }.exceptionOrNull()
+        val navigationFailure = runCatching { openedPage.goto("about:blank") }.exceptionOrNull()
+        val nextContext = withPlaywrightPage(failureTracePath = null) { it.context.native }
+        object {
+            val actual = scenarioFailure
+            val closed = navigationFailure
+            val reusedContext = nextContext === openedPage.context.native
+        }
+    } verify { result ->
+        assertSame(failure, result.actual)
+        assertContains(result.closed?.message.orEmpty(), "has been closed")
+        assertFalse(result.reusedContext)
+        val trace = jsZip.loadAsync(readFileSync(tracePath), json("checkCRC32" to true)).await()
+        val events = requireNotNull(trace.file("trace.trace")).async("string").await()
+        val navigations = events.lineSequence().filter { it.contains("\"method\":\"goto\"") }.joinToString("\n")
+        assertContains(navigations, recordedUrl)
+        assertFalse(navigations.contains(setupUrl), "Setup navigation was recorded")
+    }
+
+    @Test
+    fun failureBeforeTracingStartsKeepsTheOriginalFailureWithoutAnArtifact() = traceSetup.with({ directory ->
+        object {
+            val tracePath = path.join(directory, "unstarted.zip")
+            val failure = IllegalStateException("setup failed")
+        }
+    }) exercise {
+        runCatching {
+            withPlaywrightPage(startTracingAutomatically = false, failureTracePath = tracePath) { throw failure }
+        }.exceptionOrNull()
+    } verify { actual ->
+        assertSame(failure, actual)
+        assertTrue(failure.suppressedExceptions.isEmpty())
+        assertFalse(existsSync(tracePath))
+    }
+
+    @Test
+    fun discardingTheRecordingPreventsFailureRetention() = traceSetup.with({ directory ->
+        object {
+            val tracePath = path.join(directory, "discarded.zip")
+            val failure = IllegalStateException("failed after discard")
+        }
+    }) exercise {
+        runCatching {
+            withPlaywrightPage(failureTracePath = tracePath) { page ->
+                page.context.stopTracing()
+                throw failure
+            }
+        }.exceptionOrNull()
+    } verify { actual ->
+        assertSame(failure, actual)
+        assertTrue(failure.suppressedExceptions.isEmpty())
+        assertFalse(existsSync(tracePath))
+    }
+
+    @Test
+    fun failedTraceExportKeepsTheOriginalFailureAndClosesTheContext() = traceSetup.with({ directory ->
+        object {
+            val tracePath = directory
+            val failure = IllegalStateException("scenario failed before export")
+        }
+    }) exercise {
+        lateinit var openedContext: BrowserContext
+        val actual = runCatching {
+            withPlaywrightPage(failureTracePath = tracePath) { page ->
+                openedContext = page.context
+                throw failure
+            }
+        }.exceptionOrNull()
+        actual to openedContext
+    } verify { result ->
+        assertSame(failure, result.first)
+        assertContains(failure.suppressedExceptions.single().message.orEmpty(), "EISDIR")
+        val closed = runCatching { result.second.newPage() }.exceptionOrNull()
+        assertContains(closed?.message.orEmpty(), "has been closed")
+    }
+
+    @Test
     fun templateTeardownUsesTheLivePageAndRetainsATraceOnFailure() = traceSetup.with({ directory ->
         object {
             val tracePath = path.join(directory, "teardown.zip")

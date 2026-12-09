@@ -20,6 +20,7 @@ internal suspend fun <T> Browser.withPageInNewContext(
     baseUrl: String?,
     failureTracePath: String?,
     configuration: PlaywrightRunConfiguration = PlaywrightRunConfiguration(),
+    startTracingAutomatically: Boolean = true,
     test: suspend (Page) -> T,
 ): T {
     val context = newContextWithOptions(configuration.contextOptions(baseUrl))
@@ -28,13 +29,11 @@ internal suspend fun <T> Browser.withPageInNewContext(
         return context.newPage().also { configuration.afterPage(it.native) }
     }
     return withCleanup({ context.close() }) {
-        if (failureTracePath == null) {
+        if (startTracingAutomatically && failureTracePath != null) context.startTracing()
+        val result = try {
             test(openPage())
-        } else {
-            context.startTracing()
-            val result = try {
-                test(openPage())
-            } catch (failure: Throwable) {
+        } catch (failure: Throwable) {
+            if (context.isTracing && failureTracePath != null) {
                 withContext(NonCancellable) {
                     runCatching {
                         context.stopTracing(failureTracePath)
@@ -42,11 +41,11 @@ internal suspend fun <T> Browser.withPageInNewContext(
                     }
                         .exceptionOrNull()?.let(failure::addSuppressed)
                 }
-                throw failure
             }
-            context.stopTracing()
-            result
+            throw failure
         }
+        if (context.isTracing) context.stopTracing()
+        result
     }
 }
 

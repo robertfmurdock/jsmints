@@ -13,14 +13,30 @@ fun playwrightTest(
     baseUrl: String? = NodeProcess.env["BASEURL"] as? String,
     failureTracePath: String? = configuredTracePath(),
     scenario: (Page) -> TestResult,
+): Promise<Unit> = playwrightTest(true, baseUrl, failureTracePath, scenario)
+
+/** With automatic tracing disabled, the scenario can start recording through [Page.context]. */
+fun playwrightTest(
+    startTracingAutomatically: Boolean,
+    baseUrl: String? = NodeProcess.env["BASEURL"] as? String,
+    failureTracePath: String? = configuredTracePath(),
+    scenario: (Page) -> TestResult,
 ): Promise<Unit> = CoroutineScope(Dispatchers.Default).promise {
-    withPlaywrightPage(baseUrl, failureTracePath) { page ->
+    withPlaywrightPage(startTracingAutomatically, baseUrl, failureTracePath) { page ->
         scenario(page).unsafeCast<Promise<Unit>>().await()
     }
 }
 
 /** Uses the Gradle test run's browser, headless, base URL, and trace settings. */
 suspend fun <T> withPlaywrightPage(
+    baseUrl: String? = NodeProcess.env["BASEURL"] as? String,
+    failureTracePath: String? = configuredTracePath(),
+    test: suspend (Page) -> T,
+): T = withPlaywrightPage(true, baseUrl, failureTracePath, test)
+
+/** With automatic tracing disabled, retains a failure trace only if recording is active. */
+suspend fun <T> withPlaywrightPage(
+    startTracingAutomatically: Boolean,
     baseUrl: String? = NodeProcess.env["BASEURL"] as? String,
     failureTracePath: String? = configuredTracePath(),
     test: suspend (Page) -> T,
@@ -43,11 +59,12 @@ suspend fun <T> withPlaywrightPage(
         return launched
     }
     if ((NodeProcess.env["JSMINTS_PLAYWRIGHT_REUSE_BROWSER"] as? String) == "true") {
-        return runBrowser.acquire(::launch).withPageInNewContext(baseUrl, failureTracePath, configuration, test)
+        return runBrowser.acquire(::launch)
+            .withPageInNewContext(baseUrl, failureTracePath, configuration, startTracingAutomatically, test)
     }
     val launched = launch()
     return withCleanup({ launched.close() }) {
-        launched.withPageInNewContext(baseUrl, failureTracePath, configuration, test)
+        launched.withPageInNewContext(baseUrl, failureTracePath, configuration, startTracingAutomatically, test)
     }
 }
 

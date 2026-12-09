@@ -193,6 +193,42 @@ scenarios discard their traces. Both the library and consumer browser tests
 exercise the fluent setup API. Node-only resource and HTTPS checks use
 plain Testmints setup because they have no browser interaction.
 
+#### Choosing when to record
+
+Use `page.context` to access the fixture-owned browser context. To delay
+tracing while keeping Gradle's failure artifact configuration, pass
+`startTracingAutomatically = false` to `playwrightTest` or `withPlaywrightPage`.
+
+```kotlin
+fun authenticatedStatusAppears() = playwrightSetupFrom(
+    run = { scenario -> playwrightTest(startTracingAutomatically = false, scenario = scenario) },
+) { page ->
+    asyncSetup(page) {
+        prepareSession(this)
+        context.startTracing()
+    }
+} exercise {
+    goto("/account")
+} verify {
+    getByText("Signed in", exact = true).waitForVisible(timeoutMillis = 1500)
+}
+```
+
+The fixture retains an active recording on failure when a failure trace path
+is configured. Failures before a recording starts or after it stops produce
+no automatic trace. Call `page.context.stopTracing()` to discard the recording
+or `page.context.stopTracing(path)` to save it yourself while the context is
+open. If failure trace export throws, the fixture attaches that error to the
+original failure and closes the context.
+
+Use the context's typed tracing methods so the fixture can track the recording.
+For other runtime APIs, use `page.context.native`, for example
+`page.context.native.asDynamic().grantPermissions(arrayOf("clipboard-read"))`.
+Await native promises before continuing the scenario. If you manage tracing
+directly through the native API, disable automatic tracing and handle trace
+export yourself. Traffic recorded during an authenticated segment can contain
+credentials.
+
 The library is published as `com.zegreatrob.jsmints:playwright` and the Gradle plugin as `com.zegreatrob.jsmints.plugins.playwrighttest`, using the same version as the rest of the JSMints release. The repository fixtures resolve both through the composite build.
 
 The Chromium and Firefox runs exercise the same query and runner tests. A configuration probe verified that removing a base URL override restores the consumer fixture’s default. Temporarily removing the duplicate-match wait caused the targeted scenario to fail with a strictness error. The runner printed the trace location and the archive contained browser operations, network data, and screenshots.
