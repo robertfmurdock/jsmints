@@ -11,6 +11,6 @@ interface ScreenByLabelText : ByLabelText {
     override fun queryByLabelText(text: String) = screen.queryByLabelText(text)
     override fun getAllByLabelText(text: String) = screen.getAllByLabelText(text)
     override fun queryAllByLabelText(text: String) = screen.queryAllByLabelText(text)
-    override suspend fun findByLabelText(text: String) = screen.findByLabelText(text).await()
-    override suspend fun findAllByLabelText(text: String) = screen.findAllByLabelText(text).await()
+    override suspend fun findByLabelText(text: String, waitForOptions: WaitForOptions) = screen.findByLabelText(text, waitForOptions = waitForOptions).await()
+    override suspend fun findAllByLabelText(text: String, waitForOptions: WaitForOptions) = screen.findAllByLabelText(text, waitForOptions = waitForOptions).await()
 }

@@ -11,7 +11,7 @@ import com.zegreatrob.wrapper.testinglibrary.react.external.waitFor as nativeWai
 object TestingLibraryReact : TestingLibraryFunctions by ScreenTestingLibraryFunctions, Within by ScreenWithin {
     val screen = object : TestingLibraryQueries by ScreenTestingLibraryQueries {}
 
-    suspend fun <T : Any> waitFor(callback: () -> T?): Unit = nativeWaitFor(callback).await()
+    suspend fun <T : Any> waitFor(options: WaitForOptions = WaitForOptions(), callback: () -> T?): Unit = nativeWaitFor(callback, options).await()
 
     suspend fun <R> act(block: suspend () -> R) = CoroutineScope(coroutineContext).run {
         nativeAct { promise { block() } }.await()

@@ -7,6 +7,14 @@ interface ByRole {
     fun getAllByRole(role: String, options: RoleOptions = RoleOptions()): Array<HTMLElement>
     fun queryByRole(role: String, options: RoleOptions = RoleOptions()): HTMLElement?
     fun queryAllByRole(role: String, options: RoleOptions = RoleOptions()): Array<HTMLElement>
-    suspend fun findByRole(role: String, options: RoleOptions = RoleOptions()): HTMLElement
-    suspend fun findAllByRole(role: String, options: RoleOptions = RoleOptions()): Array<HTMLElement>
+    suspend fun findByRole(
+        role: String,
+        options: RoleOptions = RoleOptions(),
+        waitForOptions: WaitForOptions = WaitForOptions(),
+    ): HTMLElement
+    suspend fun findAllByRole(
+        role: String,
+        options: RoleOptions = RoleOptions(),
+        waitForOptions: WaitForOptions = WaitForOptions(),
+    ): Array<HTMLElement>
 }

@@ -11,6 +11,6 @@ interface ScreenByTestId : ByTestId {
     override fun getAllByTestId(text: String) = screen.getAllByTestId(text)
     override fun queryByTestId(text: String) = screen.queryByTestId(text)
     override fun queryAllByTestId(text: String) = screen.queryAllByTestId(text)
-    override suspend fun findByTestId(text: String) = screen.findByTestId(text).await()
-    override suspend fun findAllByTestId(text: String) = screen.findAllByTestId(text).await()
+    override suspend fun findByTestId(text: String, waitForOptions: WaitForOptions) = screen.findByTestId(text, waitForOptions = waitForOptions).await()
+    override suspend fun findAllByTestId(text: String, waitForOptions: WaitForOptions) = screen.findAllByTestId(text, waitForOptions = waitForOptions).await()
 }

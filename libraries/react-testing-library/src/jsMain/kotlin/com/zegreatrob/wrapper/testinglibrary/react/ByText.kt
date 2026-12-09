@@ -7,6 +7,6 @@ interface ByText {
     fun getAllByText(text: String): Array<HTMLElement>
     fun queryByText(text: String): HTMLElement?
     fun queryAllByText(text: String): Array<HTMLElement>
-    suspend fun findByText(text: String): HTMLElement
-    suspend fun findAllByText(text: String): Array<HTMLElement>
+    suspend fun findByText(text: String, waitForOptions: WaitForOptions = WaitForOptions()): HTMLElement
+    suspend fun findAllByText(text: String, waitForOptions: WaitForOptions = WaitForOptions()): Array<HTMLElement>
 }

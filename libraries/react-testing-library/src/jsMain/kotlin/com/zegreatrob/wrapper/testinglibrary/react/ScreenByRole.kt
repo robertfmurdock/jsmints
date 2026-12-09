@@ -9,7 +9,7 @@ interface ScreenByRole : ByRole {
 
     override fun getByRole(role: String, options: RoleOptions) = screen.getByRole(role, options)
 
-    override suspend fun findByRole(role: String, options: RoleOptions) = screen.findByRole(role, options).await()
+    override suspend fun findByRole(role: String, options: RoleOptions, waitForOptions: WaitForOptions) = screen.findByRole(role, options, waitForOptions).await()
 
     override fun queryByRole(role: String, options: RoleOptions) = screen.queryByRole(role, options)
 
@@ -17,5 +17,5 @@ interface ScreenByRole : ByRole {
 
     override fun queryAllByRole(role: String, options: RoleOptions) = screen.queryAllByRole(role, options)
 
-    override suspend fun findAllByRole(role: String, options: RoleOptions) = screen.findAllByRole(role, options).await()
+    override suspend fun findAllByRole(role: String, options: RoleOptions, waitForOptions: WaitForOptions) = screen.findAllByRole(role, options, waitForOptions).await()
 }

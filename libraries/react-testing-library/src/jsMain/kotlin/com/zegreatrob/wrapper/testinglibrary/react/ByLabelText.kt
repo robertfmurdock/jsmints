@@ -7,6 +7,6 @@ interface ByLabelText {
     fun queryByLabelText(text: String): HTMLElement?
     fun getAllByLabelText(text: String): Array<HTMLElement>
     fun queryAllByLabelText(text: String): Array<HTMLElement>
-    suspend fun findByLabelText(text: String): HTMLElement
-    suspend fun findAllByLabelText(text: String): Array<HTMLElement>
+    suspend fun findByLabelText(text: String, waitForOptions: WaitForOptions = WaitForOptions()): HTMLElement
+    suspend fun findAllByLabelText(text: String, waitForOptions: WaitForOptions = WaitForOptions()): Array<HTMLElement>
 }

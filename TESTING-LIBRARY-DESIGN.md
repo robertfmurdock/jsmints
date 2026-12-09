@@ -49,3 +49,32 @@ container, split the held-Shift cases, and checked the event sequence for each
 multi-click gesture. Temporary faults confirmed that querying the whole document,
 changing the Shift handling, or replacing gestures with repeated single clicks
 caused the corresponding tests to fail.
+
+## Wait options
+
+[Issue #1401](https://github.com/robertfmurdock/jsmints/issues/1401) requests
+testing-library's wait options on asynchronous queries and `waitFor`.
+
+- [x] Add `WaitForOptions` with `timeout`, `interval`, `onTimeout`, and
+  `mutationObserverOptions`. Testing Library interprets the fields, so the
+  wrapper only passes the object through.
+- [x] Add a defaulted `waitForOptions` parameter to every `findBy*` and
+  `findAllBy*` query, including scoped `within` queries. The bindings leave the
+  matcher-options argument undefined. Matcher options wait for a concrete use
+  case, as above.
+- [x] Accept options on `TestingLibraryReact.waitFor`. Options come before the
+  callback so the callback can stay a trailing lambda; existing
+  `waitFor { }` calls are unchanged.
+- [x] Keep source compatibility through default arguments. Libraries compiled
+  against earlier signatures must be rebuilt.
+
+### Verification
+
+Each query family forwards options separately, so each `find` and `findAll`
+query, and `waitFor`, has a scenario. The scenario waits for a missing element
+with a 10 ms timeout and an `onTimeout` that replaces the error, then asserts
+that the query fails with that same error. The short timeout only keeps the
+suite fast; the options travel as one object, so `onTimeout` arriving shows
+the rest arrived too. Before forwarding was added, all 11 scenarios failed
+with Testing Library's default message and the existing scenarios passed. Scoped
+queries share the screen forwarding code, so they have no separate scenario.
