@@ -47,6 +47,10 @@ dependencies {
 
 Place Kotlin tests in `src/jsPlaywrightTest/kotlin`. Run them with
 `./gradlew playwrightRun` or as part of `./gradlew check`.
+To run a focused scenario, use `./gradlew playwrightRun --tests 'scenarioName'`.
+Bare names match within the full test name; Gradle-style patterns containing
+`*` or a qualified name are passed through. A filter that matches no tests fails
+the run. The filter applies to each selected browser profile.
 See the [Playwright guide](PLAYWRIGHT-DESIGN.md) for Testmints setup, browser
 profiles, native configuration, and failure traces.
 

@@ -117,9 +117,18 @@ target.nodejs {
         runs[name] = browserRun.executionTask
     }
 
-    val run = tasks.register("playwrightRun") {
+    val run = tasks.register<PlaywrightRun>("playwrightRun") {
         group = "verification"
         description = "Runs the configured Kotlin/JS Playwright browser profiles."
+        applyFilter = { pattern ->
+            val matcher = if ('*' in pattern || '.' in pattern) pattern else "*$pattern*"
+            (runs.values + defaultRun.executionTask).forEach { task ->
+                task.configure {
+                    filter.includeTestsMatching(matcher)
+                    filter.isFailOnNoMatchingTests = true
+                }
+            }
+        }
         dependsOn(
             provider {
                 val selection = selectedProfile.orNull

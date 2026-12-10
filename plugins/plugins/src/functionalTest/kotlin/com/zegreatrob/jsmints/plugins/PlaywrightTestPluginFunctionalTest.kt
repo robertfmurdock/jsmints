@@ -14,6 +14,66 @@ class PlaywrightTestPluginFunctionalTest {
     val testProjectDir = TemporaryFolder()
 
     @Test
+    fun `bare test name selects scenarios in each profile with configuration cache reuse`() {
+        selectionFixture(profiles = true)
+        repeat(2) { attempt ->
+            val result = selectionRunner("selectedScenario").build()
+            if (attempt == 1) assertTrue(result.output, result.output.contains("Reusing configuration cache."))
+            assertSelected("jsNodePlaywrightChromiumTest")
+            assertSelected("jsNodePlaywrightFirefoxTest")
+        }
+    }
+
+    @Test
+    fun `qualified wildcard selects a scenario in the default runner`() {
+        selectionFixture()
+
+        selectionRunner("*SelectionTest.selected*").build()
+
+        assertSelected("jsNodePlaywrightTest")
+    }
+
+    @Test
+    fun `missing test name fails with a useful message`() {
+        selectionFixture()
+
+        val result = selectionRunner("missingScenario").buildAndFail()
+
+        assertTrue(result.output, result.output.contains("missingScenario"))
+        assertTrue(result.output, result.output.contains("No tests found"))
+    }
+
+    private fun selectionFixture(profiles: Boolean = false) {
+        testProjectDir.newFile("settings.gradle.kts").writeText("rootProject.name = \"playwright-filter\"")
+        testProjectDir.newFile("build.gradle.kts").writeText(
+            """plugins { id("com.zegreatrob.jsmints.plugins.playwrighttest") }
+                repositories { mavenCentral() }
+                ${if (profiles) "playwrightTest { profiles { register(\"chromium\"); register(\"firefox\") } }" else ""}
+            """.trimIndent(),
+        )
+        val source = testProjectDir.root.resolve("src/jsPlaywrightTest/kotlin/SelectionTest.kt")
+        source.parentFile.mkdirs()
+        source.writeText(
+            """import kotlin.test.Test
+                class SelectionTest {
+                    @Test fun selectedScenario() { }
+                    @Test fun otherScenario() { error("unexpected scenario") }
+                }
+            """.trimIndent(),
+        )
+    }
+
+    private fun selectionRunner(filter: String) = GradleRunner.create().withProjectDir(testProjectDir.root).withPluginClasspath()
+        .withArguments("playwrightRun", "--tests", filter, "-x", "installPlaywrightBrowser", "--configuration-cache", "--console=plain")
+
+    private fun assertSelected(task: String) {
+        val report = testProjectDir.root.resolve("build/test-results/$task")
+            .walkTopDown().filter { it.extension == "xml" }.joinToString("\n") { it.readText() }
+        assertTrue(report, report.contains("selectedScenario"))
+        assertFalse(report, report.contains("otherScenario"))
+    }
+
+    @Test
     fun `check schedules Playwright for a project applying only its plugin`() {
         testProjectDir.newFile("settings.gradle.kts").writeText("rootProject.name = \"playwright-consumer\"")
         testProjectDir.newFile("build.gradle.kts").writeText(
