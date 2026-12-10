@@ -37,6 +37,19 @@ The audit was static. Runtime behavior and wrapper binary integrity are verifica
 
 ## Verification checkpoints
 
+- [x] Add an interactive Playwright trace viewer task without attaching it to
+  `check`. Plugin TestKit exercises the locked CLI path, latest trace selection
+  across profiles, explicit archive selection, and the empty-directory error.
+  The task is untracked because it opens a viewer. The runner supplies the
+  originating build path in its shell-quoted command for composite builds.
+  Gradle test diagnostics surface retained traces for failed tests without
+  forwarding passing-test or unrelated output. TestKit verifies failure output
+  and configuration-cache reuse; a real Chromium failure confirmed the plugin
+  wiring and the original test failure in the console. A second command runs
+  the same locked CLI directly using the Node executable from the test process.
+  The CLI path is resolved during task execution; the browser test runs the
+  shell command with the CLI's help option and passes with a reused cache.
+
 - [x] Run named Playwright profiles as independent Mocha tasks on the same linked Kotlin test binary. Chromium and Firefox had overlapping run timestamps with configuration caching enabled. Verified named profile selection and the existing single-browser override. The CommonJS consumer fixture loads ESM and CommonJS fragments, verifies ordered context-option overrides, and exercises the native lifecycle hooks.
 
 - [x] Reuse a Playwright browser within each Mocha run and close it during run teardown. Every scenario still owns a fresh context and failure trace. Run both projects with `-PplaywrightReuseBrowser=false` to exercise the per-scenario browser option. On the local Mac, the same library test task went from 7.9 s to 4.8 s in Chromium and from 47.5 s to 14.5 s in Firefox. Both browser profiles passed in both modes. The consumer fixture verified local-storage isolation and the library tests verified browser reuse, disconnection recovery, and cleanup.
@@ -79,6 +92,11 @@ These items are investigations from the static follow-up audit. Confirm the
 supported Kotlin Multiplatform APIs and required dependency metadata before
 settling on an implementation.
 
+- [ ] Defer the existing Playwright browser-install and test-run provider reads.
+  The trace-viewer change resolves its CLI path at execution, but the earlier
+  install and profile wiring still reads several providers during configuration.
+  Check Kotlin's Mocha and environment APIs, then verify browser selection,
+  overrides, installed CLI arguments, and configuration-cache reuse.
 - [x] Defer Node/npm directory resolution in `NodeExec.setup` where the Kotlin plugin supports it. Inspect the pinned Kotlin plugin's public Node and npm APIs and preserve the published setters and both NCU and WDIO entry points. Verify task configuration, actual executable paths, and configuration-cache reuse. If a value must be queried during configuration, record the specific API and lifecycle constraint.
 - [x] Track and reuse parsed package metadata. Review `JsConstraintExtension`, `JsPackageExtension`, and template version generation for repeated configuration-time file reads. Use tracked file-content providers and reuse parsed data where possible. Dependency declarations can need metadata during configuration, so preserve dependency selection and compare resolved coordinates, generated templates, and package outputs.
   - The TestKit check verifies dependency selection in a build with a stored configuration-cache entry. See [the CI investigation](GRADLE-REFACTORING.md) for the test change and the remaining diagnostic gap.

@@ -193,6 +193,28 @@ scenarios discard their traces. Both the library and consumer browser tests
 exercise the fluent setup API. Node-only resource and HTTPS checks use
 plain Testmints setup because they have no browser interaction.
 
+#### Opening a retained trace
+
+When a test fails with a retained trace, Gradle prints a ready-to-run
+`./gradlew -p … …:showPlaywrightTrace --trace=…` command in normal output.
+Passing tests do not add trace hints to the console. Run the command from the
+directory containing the Gradle wrapper used for the build. You can also run
+`./gradlew :e2e:showPlaywrightTrace` (substitute the project path) to open the
+most recently modified `.zip` in that project's trace directory, including
+profile subdirectories. Pass `--trace=/path/to/archive.zip` to select an
+archive; relative paths are resolved from the project directory. The viewer
+uses the same locked Playwright package as browser installation and keeps the
+Gradle task running until it closes. It is not part of `check`.
+
+The failure output also prints a direct command using the test run's Node
+executable and the locked Playwright CLI. Both commands open the same archive;
+the direct command does not invoke Gradle.
+
+The test process receives `JSMINTS_PLAYWRIGHT_SHOW_TRACE_COMMAND`, containing
+the Gradle command without a trace argument. Fixtures that save their own
+trace can append a shell-quoted `--trace` argument to print a similar hint.
+Treat saved traces as sensitive: recordings can include credentials.
+
 #### Choosing when to record
 
 Use `page.context` to access the fixture-owned browser context. To delay

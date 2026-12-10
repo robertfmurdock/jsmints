@@ -34,7 +34,7 @@ val reuseOverride = providers.gradleProperty("playwrightReuseBrowser").map(Strin
 val installSystemDependencies = providers.gradleProperty("playwrightInstallSystemDeps").map(String::toBooleanStrict).orElse(false)
 val node = NodeJsPlugin.apply(rootProject)
 val npmProject = compilation.npmProject
-val traceDirectory = layout.buildDirectory.dir("reports/playwright/traces")
+val tracesDirectory = layout.buildDirectory.dir("reports/playwright/traces")
 val installBrowser = tasks.register<Exec>("installPlaywrightBrowser") {
     group = "verification"
     description = "Installs the browser required by the locked Playwright package."
@@ -49,6 +49,19 @@ val installBrowser = tasks.register<Exec>("installPlaywrightBrowser") {
     args(engines.distinct().map(::supportedEngine))
 }
 
+tasks.register<ShowPlaywrightTrace>("showPlaywrightTrace") {
+    group = "verification"
+    description = "Opens a Playwright trace in the viewer."
+    dependsOn(":kotlinNodeJsSetup", ":kotlinNpmInstall")
+    traceDirectory.set(tracesDirectory)
+    projectDirectory.set(layout.projectDirectory)
+    nodeExecutable.set(node.executable)
+    playwrightCli.set(npmProject.nodeModulesDir.map { it.file("playwright/cli.js") })
+}
+val showTraceTaskPath = "${if (project.path == ":") "" else project.path}:showPlaywrightTrace"
+fun shellQuote(value: String) = "'" + value.replace("'", "'\\''") + "'"
+val showTraceCommand = "./gradlew -p ${shellQuote(rootProject.projectDir.absolutePath)} ${shellQuote(showTraceTaskPath)}"
+
 fun supportedEngine(engine: String): String {
     require(engine == "chromium" || engine == "firefox" || engine == "webkit") { "Unsupported Playwright browser: $engine" }
     return engine
@@ -59,17 +72,25 @@ fun KotlinJsTest.configurePlaywrightRun(profile: PlaywrightProfile?) {
         ?: playwrightTest.timeoutMillis.get()
     require(suiteTimeout > 0) { "Playwright test timeout must be positive" }
     useMocha { timeout = suiteTimeout.toString() }
+    val traceDiagnostics = PlaywrightTraceDiagnostics()
+    addTestOutputListener(traceDiagnostics)
+    addTestListener(traceDiagnostics)
     dependsOn(installBrowser, binary.linkSyncTask)
     inputFileProperty.set(binary.mainFileSyncPath)
 
     val profileName = profile?.name
     val engine = profile?.browser?.get() ?: browserOverride.orElse(playwrightTest.browser).get()
-    val tracePath = profileName?.let { traceDirectory.map { directory -> directory.dir(it) } } ?: traceDirectory
+    val tracePath = profileName?.let { tracesDirectory.map { directory -> directory.dir(it) } } ?: tracesDirectory
     val configuration = playwrightTest.configDirectory.get()
     inputs.files(configuration.asFileTree).withPathSensitivity(PathSensitivity.RELATIVE)
     environment("JSMINTS_PLAYWRIGHT_CONFIG_DIRECTORY", configuration.asFile.absolutePath)
     environment("JSMINTS_PLAYWRIGHT_PROFILE", profileName ?: engine)
     environment("JSMINTS_PLAYWRIGHT_TRACE_DIRECTORY", tracePath.get().asFile.absolutePath)
+    environment("JSMINTS_PLAYWRIGHT_SHOW_TRACE_COMMAND", showTraceCommand)
+    val playwrightCli = npmProject.nodeModulesDir.map { it.file("playwright/cli.js").asFile.absolutePath }
+    doFirst {
+        (this as KotlinJsTest).environment("JSMINTS_PLAYWRIGHT_CLI", playwrightCli.get())
+    }
     environment("JSMINTS_PLAYWRIGHT_RESOURCES", binary.mainFileSyncPath.get().asFile.parent)
     baseUrlOverride.orElse(profile?.baseUrl?.orElse(playwrightTest.baseUrl) ?: playwrightTest.baseUrl)
         .orNull?.let { environment("BASEURL", it) }

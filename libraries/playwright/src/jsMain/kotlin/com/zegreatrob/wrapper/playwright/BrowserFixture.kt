@@ -38,6 +38,12 @@ internal suspend fun <T> Browser.withPageInNewContext(
                     runCatching {
                         context.stopTracing(failureTracePath)
                         println("Playwright trace: $failureTracePath")
+                        val command = traceViewerCommand()
+                        if (command != null) println("Open it with: $command --trace=${shellQuote(failureTracePath)}")
+                        val cli = TraceProcess.env["JSMINTS_PLAYWRIGHT_CLI"] as? String
+                        if (!cli.isNullOrBlank()) {
+                            println("Or directly: ${shellQuote(TraceProcess.execPath)} ${shellQuote(cli)} show-trace ${shellQuote(failureTracePath)}")
+                        }
                     }
                         .exceptionOrNull()?.let(failure::addSuppressed)
                 }
@@ -67,4 +73,14 @@ internal suspend fun <T> withCleanup(cleanup: suspend () -> Unit, work: suspend 
             }
         }
     }
+}
+
+private fun traceViewerCommand(): String? = (TraceProcess.env["JSMINTS_PLAYWRIGHT_SHOW_TRACE_COMMAND"] as? String)?.takeIf { it.isNotBlank() }
+
+private fun shellQuote(value: String): String = "'" + value.replace("'", "'\\''") + "'"
+
+@kotlin.js.JsModule("node:process")
+private external object TraceProcess {
+    val env: kotlin.js.Json
+    val execPath: String
 }

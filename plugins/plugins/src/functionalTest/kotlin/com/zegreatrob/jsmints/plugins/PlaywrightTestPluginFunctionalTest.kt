@@ -1,10 +1,13 @@
 package com.zegreatrob.jsmints.plugins
 
 import org.gradle.testkit.runner.GradleRunner
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.File
 
 class PlaywrightTestPluginFunctionalTest {
     @get:Rule
@@ -34,5 +37,120 @@ class PlaywrightTestPluginFunctionalTest {
         assertTrue(result.output, result.output.contains(":installPlaywrightBrowser SKIPPED"))
         assertTrue(result.output, result.output.contains(":jsNodePlaywrightTest SKIPPED"))
         assertTrue(result.output, result.output.contains(":playwrightRun SKIPPED"))
+        assertFalse(result.output, result.output.contains(":showPlaywrightTrace"))
+    }
+
+    @Test
+    fun `viewer selects the latest trace or the requested archive`() {
+        testProjectDir.newFile("settings.gradle.kts").writeText("rootProject.name = \"playwright-consumer\"")
+        val command = testProjectDir.newFile("fake-node")
+        command.writeText("#!/bin/sh\nprintf '%s\\n' \"$@\" > viewer-arguments.txt\n")
+        command.setExecutable(true)
+        testProjectDir.newFile("build.gradle.kts").writeText(
+            """
+            import com.zegreatrob.jsmints.plugins.ShowPlaywrightTrace
+            plugins { id("com.zegreatrob.jsmints.plugins.playwrighttest") }
+            repositories { mavenCentral() }
+            tasks.named<ShowPlaywrightTrace>("showPlaywrightTrace") {
+                nodeExecutable.set(layout.projectDirectory.file("fake-node").asFile.absolutePath)
+            }
+            """.trimIndent(),
+        )
+        val traces = testProjectDir.root.resolve("build/reports/playwright/traces")
+        val older = traces.resolve("older.zip").apply {
+            parentFile.mkdirs()
+            writeText("old")
+            setLastModified(1_000)
+        }
+        val latest = traces.resolve("firefox/latest trace.zip").apply {
+            parentFile.mkdirs()
+            writeText("new")
+            setLastModified(2_000)
+        }
+        val arguments = testProjectDir.root.resolve("viewer-arguments.txt")
+        fun run(vararg args: String) = GradleRunner.create().withProjectDir(testProjectDir.root).withPluginClasspath()
+            .withArguments(listOf("showPlaywrightTrace", "-x", "kotlinNodeJsSetup", "-x", "kotlinNpmInstall", "--configuration-cache") + args)
+            .build()
+
+        run()
+        val latestArguments = arguments.readLines()
+        assertTrue(latestArguments.first(), latestArguments.first().endsWith("node_modules/playwright/cli.js"))
+        assertEquals("show-trace", latestArguments[1])
+        assertEquals(latest.canonicalFile, File(latestArguments[2]).canonicalFile)
+        run("--trace=${older.absolutePath}")
+        assertEquals("show-trace", arguments.readLines()[1])
+        assertEquals(older.canonicalFile, File(arguments.readLines()[2]).canonicalFile)
+    }
+
+    @Test
+    fun `viewer reports the directory when no trace exists`() {
+        testProjectDir.newFile("settings.gradle.kts").writeText("rootProject.name = \"playwright-consumer\"")
+        testProjectDir.newFile("build.gradle.kts").writeText(
+            """plugins { id("com.zegreatrob.jsmints.plugins.playwrighttest") }
+                repositories { mavenCentral() }
+            """.trimIndent(),
+        )
+        val result = GradleRunner.create().withProjectDir(testProjectDir.root).withPluginClasspath()
+            .withArguments("showPlaywrightTrace", "-x", "kotlinNodeJsSetup", "-x", "kotlinNpmInstall")
+            .buildAndFail()
+        assertTrue(result.output, result.output.contains(testProjectDir.root.resolve("build/reports/playwright/traces").absolutePath))
+        assertTrue(result.output, result.output.contains("No Playwright traces"))
+    }
+
+    @Test
+    fun `trace diagnostics appear for failed tests and stay quiet for passing tests`() {
+        testProjectDir.newFile("settings.gradle.kts").writeText("rootProject.name = \"trace-output\"")
+        testProjectDir.newFile("build.gradle.kts").writeText(
+            """
+            import com.zegreatrob.jsmints.plugins.PlaywrightTraceDiagnostics
+            plugins {
+                java
+                id("com.zegreatrob.jsmints.plugins.playwrighttest")
+            }
+            repositories { mavenCentral() }
+            dependencies { testImplementation("junit:junit:4.13.2") }
+            tasks.test {
+                val diagnostics = PlaywrightTraceDiagnostics()
+                addTestOutputListener(diagnostics)
+                addTestListener(diagnostics)
+            }
+            """.trimIndent(),
+        )
+        val source = testProjectDir.root.resolve("src/test/java/TraceOutputTest.java")
+        source.parentFile.mkdirs()
+        source.writeText(
+            """
+            import org.junit.Test;
+            public class TraceOutputTest {
+                @Test public void passes() {
+                    System.out.println("Playwright trace: passing.zip");
+                    System.out.println("Open it with: passing command");
+                    System.out.println("Or directly: passing direct command");
+                    System.out.println("unrelated passing output");
+                }
+                @Test public void fails() {
+                    System.out.println("unrelated failing output");
+                    System.out.println("Playwright trace: failing.zip");
+                    System.out.println("Open it with: failing command");
+                    System.out.println("Or directly: failing direct command");
+                    throw new AssertionError("original test failure");
+                }
+            }
+            """.trimIndent(),
+        )
+        fun runner() = GradleRunner.create().withProjectDir(testProjectDir.root).withPluginClasspath()
+            .withArguments("test", "--configuration-cache", "--console=plain")
+
+        repeat(2) { attempt ->
+            val result = runner().buildAndFail()
+            assertTrue(result.output, result.output.contains("Playwright trace: failing.zip"))
+            assertTrue(result.output, result.output.contains("Open it with: failing command"))
+            assertTrue(result.output, result.output.contains("Or directly: failing direct command"))
+            assertFalse(result.output, result.output.contains("passing.zip"))
+            assertFalse(result.output, result.output.contains("passing direct command"))
+            assertFalse(result.output, result.output.contains("unrelated failing output"))
+            assertFalse(result.output, result.output.contains("unrelated passing output"))
+            if (attempt == 1) assertTrue(result.output, result.output.contains("Reusing configuration cache."))
+        }
     }
 }

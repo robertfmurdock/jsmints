@@ -107,6 +107,45 @@ class PlaywrightRunnerTest {
     }
 
     @Test
+    fun retainedTracePrintsCommandsWithAShellQuotedPath() = traceSetup.with({ directory ->
+        object {
+            val tracePath = path.join(directory, "trace's recording.zip")
+            val failure = IllegalStateException("recording failed")
+            val command = requireNotNull(process.env["JSMINTS_PLAYWRIGHT_SHOW_TRACE_COMMAND"])
+            val cli = requireNotNull(process.env["JSMINTS_PLAYWRIGHT_CLI"])
+        }
+    }) exercise {
+        val stdout = process.stdout.asDynamic()
+        val original = stdout.write
+        val output = StringBuilder()
+        stdout.write = { message: String ->
+            output.append(message)
+            true
+        }
+        val actual = try {
+            runCatching {
+                withPlaywrightPage(failureTracePath = tracePath) { throw failure }
+            }.exceptionOrNull()
+        } finally {
+            stdout.write = original
+        }
+        val captured = output.toString()
+        val directCommand = captured.lineSequence().first { it.startsWith("Or directly: ") }.removePrefix("Or directly: ")
+        val help = ChildProcess.execFileSync("sh", arrayOf("-c", "$directCommand --help"), json("encoding" to "utf8"))
+        Triple(actual, captured, help)
+    } verify { result ->
+        assertSame(failure, result.first)
+        assertTrue(command.startsWith("./gradlew -p "))
+        assertTrue(command.endsWith(" ':playwright:showPlaywrightTrace'"))
+        assertTrue(cli.endsWith("/node_modules/playwright/cli.js"))
+        val quotedPath = "'" + tracePath.replace("'", "'\\''") + "'"
+        assertContains(result.second, "Open it with: $command --trace=$quotedPath")
+        fun quote(value: String) = "'" + value.replace("'", "'\\''") + "'"
+        assertContains(result.second, "Or directly: ${quote(process.execPath)} ${quote(cli)} show-trace $quotedPath")
+        assertContains(result.third, "show-trace")
+    }
+
+    @Test
     fun failureBeforeTracingStartsKeepsTheOriginalFailureWithoutAnArtifact() = traceSetup.with({ directory ->
         object {
             val tracePath = path.join(directory, "unstarted.zip")
@@ -250,4 +289,9 @@ private external interface TraceArchive {
 
 private external interface TraceEntry {
     fun async(type: String): Promise<String>
+}
+
+@JsModule("node:child_process")
+private external object ChildProcess {
+    fun execFileSync(file: String, args: Array<String>, options: Json): String
 }
