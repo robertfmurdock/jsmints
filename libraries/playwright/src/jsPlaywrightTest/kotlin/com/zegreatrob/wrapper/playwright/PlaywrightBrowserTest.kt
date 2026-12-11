@@ -13,6 +13,53 @@ import kotlin.test.assertTrue
 
 class PlaywrightBrowserTest {
     @Test
+    fun filledInputReportsItsCurrentValue() = documentSetup("""<input value="initial">""") exercise {
+        val input = locator("input")
+        input.fill("updated")
+        input.inputValue()
+    } verify { value ->
+        assertEquals("updated", value)
+    }
+
+    @Test
+    fun checkboxReportsItsCurrentState() = documentSetup("""<input type="checkbox">""") exercise {
+        val checkbox = locator("input")
+        val before = checkbox.isChecked()
+        checkbox.click()
+        before to checkbox.isChecked()
+    } verify { result ->
+        assertFalse(result.first)
+        assertTrue(result.second)
+    }
+
+    @Test
+    fun selectingAnExplicitLabelReturnsItsValueAndDisplayedLabel() = documentSetup(
+        """<select><option>First</option><option value="explicit" label="Shown label">Other text</option>
+            <option value="text">Text label</option></select>""",
+    ) exercise {
+        val select = locator("select")
+        val explicitValue = select.selectOptionByLabel("Shown label")
+        val explicitLabel = select.locator("option:checked").property<String>("label")
+        explicitValue.single() to explicitLabel
+    } verify { result ->
+        assertEquals("explicit", result.first)
+        assertEquals("Shown label", result.second)
+    }
+
+    @Test
+    fun selectingATextLabelReturnsItsValueAndDisplayedLabel() = documentSetup(
+        """<select><option>First</option><option value="text">Text label</option></select>""",
+    ) exercise {
+        val select = locator("select")
+        val textValue = select.selectOptionByLabel("Text label")
+        val textLabel = select.locator("option:checked").property<String>("label")
+        textValue.single() to textLabel
+    } verify { result ->
+        assertEquals("text", result.first)
+        assertEquals("Text label", result.second)
+    }
+
+    @Test
     fun roleLocatorClicksInsideItsSection() = documentSetup(
         """
             <section id="inside"><button onclick="this.textContent = 'Saved'">Save</button></section>

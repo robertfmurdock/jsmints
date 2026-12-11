@@ -4,7 +4,6 @@ plugins {
 }
 
 dependencies {
-    commonMainImplementation("org.jetbrains.kotlin:kotlin-stdlib")
     commonMainImplementation("org.jetbrains.kotlin:kotlin-test")
 
     commonTestImplementation("com.zegreatrob.testmints:standard")

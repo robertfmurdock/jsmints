@@ -42,6 +42,8 @@ class WebdriverElement(
     }
 
     suspend fun text(): String = log(::text) { innerElement().getText().await() }
+    suspend fun value(): String = log(::value) { innerElement().getValue().await() }
+    suspend fun <T> property(name: String): T = log("property") { innerElement().getProperty<T>(name).await() }
     suspend fun attribute(name: String): String = log(::attribute) { innerElement().getAttribute(name).await() }
     suspend fun isPresent(): Boolean = log(::isPresent) { innerElement().isExisting().await() }
     suspend fun isEnabled(): Boolean = log(::isEnabled) { innerElement().isEnabled().await() }

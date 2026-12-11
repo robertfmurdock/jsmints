@@ -12,6 +12,8 @@ external class Element {
     fun click(): Promise<Unit>
     fun dragAndDrop(target: Element): Promise<Unit>
     fun getText(): Promise<String>
+    fun getValue(): Promise<String>
+    fun <T> getProperty(name: String): Promise<T>
     fun `$`(@Suppress("UNUSED_PARAMETER") selector: String): Promise<Element>
     fun `$$`(@Suppress("UNUSED_PARAMETER") selector: String): Promise<Array<Element>>
     fun getAttribute(key: String): Promise<String>

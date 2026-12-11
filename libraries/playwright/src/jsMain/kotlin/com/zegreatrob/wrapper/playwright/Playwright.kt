@@ -94,6 +94,7 @@ class Page internal constructor(val native: JsPage, val context: BrowserContext)
 }
 
 class Locator internal constructor(val native: JsLocator) {
+    fun locator(selector: String): Locator = Locator(native.locator(selector))
     fun getByRole(
         role: String,
         name: String? = null,
@@ -112,6 +113,22 @@ class Locator internal constructor(val native: JsLocator) {
     suspend fun all(): List<Locator> = native.all().await().map(::Locator)
 
     suspend fun getAttribute(name: String): String? = native.getAttribute(name).await()
+
+    suspend fun inputValue(): String = native.inputValue().await()
+
+    suspend fun isChecked(): Boolean = native.isChecked().await()
+
+    suspend fun fill(value: String) {
+        native.fill(value).await()
+    }
+
+    suspend fun selectOptionByLabel(label: String): List<String> = native.selectOption(json("label" to label)).await().toList()
+
+    /** Reads a serializable DOM property; the caller supplies its expected type. */
+    suspend fun <T> property(name: String): T {
+        val readProperty: (dynamic, String) -> T = js("(element, name) => element[name]")
+        return native.evaluate(readProperty, name).await()
+    }
 
     suspend fun isVisible(): Boolean = native.isVisible().await()
 
@@ -184,6 +201,7 @@ external interface JsPage {
 }
 
 external interface JsLocator {
+    fun locator(selector: String, options: Json = definedExternally): JsLocator
     fun getByRole(role: String, options: Json = definedExternally): JsLocator
     fun getByText(text: String, options: Json = definedExternally): JsLocator
     fun getByLabel(text: String, options: Json = definedExternally): JsLocator
@@ -191,6 +209,11 @@ external interface JsLocator {
     fun count(): Promise<Int>
     fun all(): Promise<Array<JsLocator>>
     fun getAttribute(name: String, options: Json = definedExternally): Promise<String?>
+    fun inputValue(options: Json = definedExternally): Promise<String>
+    fun isChecked(options: Json = definedExternally): Promise<Boolean>
+    fun fill(value: String, options: Json = definedExternally): Promise<Unit>
+    fun selectOption(value: Json, options: Json = definedExternally): Promise<Array<String>>
+    fun <A, R> evaluate(pageFunction: (dynamic, A) -> R, argument: A): Promise<R>
     fun isVisible(options: Json = definedExternally): Promise<Boolean>
     fun waitFor(options: Json = definedExternally): Promise<Unit>
     fun click(options: Json = definedExternally): Promise<Unit>

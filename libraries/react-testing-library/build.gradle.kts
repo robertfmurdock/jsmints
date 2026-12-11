@@ -13,7 +13,6 @@ wrapper {
 
 kotlin.sourceSets.jsMain {
     dependencies {
-        implementation(kotlin("stdlib"))
         implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
         implementation("org.jetbrains.kotlin-wrappers:kotlin-react")
 

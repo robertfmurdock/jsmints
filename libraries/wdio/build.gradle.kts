@@ -7,7 +7,6 @@ plugins {
 
 kotlin.sourceSets.jsMain {
     dependencies {
-        implementation(kotlin("stdlib"))
         implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
         implementation("io.github.oshai:kotlin-logging")
 

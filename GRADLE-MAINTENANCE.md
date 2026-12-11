@@ -92,6 +92,10 @@ These items are investigations from the static follow-up audit. Confirm the
 supported Kotlin Multiplatform APIs and required dependency metadata before
 settling on an implementation.
 
+- [x] Remove explicit Kotlin standard-library declarations where the Kotlin
+  plugin supplies them. The catalog scan found no remaining declarations, and
+  the WDIO compile classpath still resolves Kotlin stdlib 2.5.0. The offline
+  root `assemble check` passed, including browser and plugin tests.
 - [ ] Defer the existing Playwright browser-install and test-run provider reads.
   The trace-viewer change resolves its CLI path at execution, but the earlier
   install and profile wiring still reads several providers during configuration.

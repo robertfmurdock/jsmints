@@ -16,7 +16,6 @@ kotlin {
 
 kotlin.sourceSets.jsMain {
     dependencies {
-        implementation(kotlin("stdlib"))
         implementation(project.dependencies.platform(libs.org.jetbrains.kotlin.kotlin.bom))
         implementation(project.dependencies.platform(libs.org.jetbrains.kotlinx.kotlinx.coroutines.bom))
         implementation(project.dependencies.platform(libs.org.jetbrains.kotlin.wrappers.kotlin.wrappers.bom))

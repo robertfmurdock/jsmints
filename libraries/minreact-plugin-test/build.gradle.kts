@@ -19,7 +19,6 @@ minreact {
 }
 
 dependencies {
-    jsMainImplementation(kotlin("stdlib"))
     jsMainImplementation("io.github.oshai:kotlin-logging")
     jsMainImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
     jsMainImplementation("org.jetbrains.kotlin-wrappers:kotlin-react")

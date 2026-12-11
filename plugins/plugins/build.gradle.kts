@@ -18,7 +18,6 @@ apply(from = rootProject.file("../gradle/kotlin-publication-security.gradle.kts"
 
 dependencies {
     // Keep the runtime stdlib aligned with the Kotlin compiler used for this plugin.
-    implementation(kotlin("stdlib"))
     implementation(gradleApi())
     implementation(libs.com.fasterxml.jackson.core.jackson.databind)
     implementation(libs.com.google.devtools.ksp)

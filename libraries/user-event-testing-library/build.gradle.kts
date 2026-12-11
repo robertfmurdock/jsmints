@@ -7,7 +7,6 @@ plugins {
 
 kotlin.sourceSets.jsMain {
     dependencies {
-        implementation(kotlin("stdlib"))
         implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
 
         npm("@testing-library/user-event")

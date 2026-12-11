@@ -14,7 +14,6 @@ wrapper {
 kotlin.sourceSets.jsMain {
     dependencies {
         api(project(":wdio"))
-        implementation(kotlin("stdlib"))
         implementation("io.github.oshai:kotlin-logging")
         implementation("org.jetbrains.kotlin-wrappers:kotlin-js")
         implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")

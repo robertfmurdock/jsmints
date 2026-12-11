@@ -75,7 +75,6 @@ wdioTest {
 
 dependencies {
     jsMainImplementation(platform("com.zegreatrob.jsmints:dependency-bom"))
-    jsMainImplementation(kotlin("stdlib"))
     jsMainImplementation("com.zegreatrob.jsmints:wdio-testing-library")
     jsMainImplementation("io.github.oshai:kotlin-logging")
     jsMainImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
