@@ -96,11 +96,23 @@ settling on an implementation.
   plugin supplies them. The catalog scan found no remaining declarations, and
   the WDIO compile classpath still resolves Kotlin stdlib 2.5.0. The offline
   root `assemble check` passed, including browser and plugin tests.
-- [ ] Defer the existing Playwright browser-install and test-run provider reads.
+- [x] Defer the existing Playwright browser-install and test-run provider reads.
   The trace-viewer change resolves its CLI path at execution, but the earlier
   install and profile wiring still reads several providers during configuration.
   Check Kotlin's Mocha and environment APIs, then verify browser selection,
   overrides, installed CLI arguments, and configuration-cache reuse.
+  - Kotlin 2.5.0 exposes the test environment and Mocha timeout as strings.
+    The runner resolves their providers in `doFirst`; its configuration
+    directory remains a provider-backed input. TestKit verifies the values
+    seen by the test process, an actual Mocha timeout, and cache reuse.
+    A provider requiring the task to have started succeeds without the
+    configuration cache; restoring an early browser read made that test fail.
+    Gradle can evaluate an arbitrary provider while serializing the cache, so
+    this does not promise execution-only evaluation for every provider.
+  - An `Exec` subtype holds installer inputs as properties and constructs the
+    command at execution. TestKit captures the CLI arguments for an override,
+    both profiles, system dependencies, and consumer-provided executable and
+    extra arguments on two configuration-cached runs.
 - [x] Defer Node/npm directory resolution in `NodeExec.setup` where the Kotlin plugin supports it. Inspect the pinned Kotlin plugin's public Node and npm APIs and preserve the published setters and both NCU and WDIO entry points. Verify task configuration, actual executable paths, and configuration-cache reuse. If a value must be queried during configuration, record the specific API and lifecycle constraint.
 - [x] Track and reuse parsed package metadata. Review `JsConstraintExtension`, `JsPackageExtension`, and template version generation for repeated configuration-time file reads. Use tracked file-content providers and reuse parsed data where possible. Dependency declarations can need metadata during configuration, so preserve dependency selection and compare resolved coordinates, generated templates, and package outputs.
   - The TestKit check verifies dependency selection in a build with a stored configuration-cache entry. See [the CI investigation](GRADLE-REFACTORING.md) for the test change and the remaining diagnostic gap.

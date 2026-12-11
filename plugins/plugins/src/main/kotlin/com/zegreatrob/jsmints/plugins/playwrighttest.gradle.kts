@@ -4,6 +4,7 @@ import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsBinaryMode
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
+import org.jetbrains.kotlin.gradle.targets.js.testing.mocha.KotlinMocha
 
 plugins {
     kotlin("multiplatform")
@@ -35,18 +36,14 @@ val installSystemDependencies = providers.gradleProperty("playwrightInstallSyste
 val node = NodeJsPlugin.apply(rootProject)
 val npmProject = compilation.npmProject
 val tracesDirectory = layout.buildDirectory.dir("reports/playwright/traces")
-val installBrowser = tasks.register<Exec>("installPlaywrightBrowser") {
+val installBrowser = tasks.register<InstallPlaywrightBrowser>("installPlaywrightBrowser") {
     group = "verification"
     description = "Installs the browser required by the locked Playwright package."
     dependsOn(":kotlinNodeJsSetup", ":kotlinNpmInstall")
-    executable = node.executable.get()
-    args(npmProject.nodeModulesDir.get().file("playwright/cli.js").asFile, "install")
-    if (installSystemDependencies.get()) {
-        args("--with-deps")
-    }
-    val engines = listOf(browserOverride.orElse(playwrightTest.browser).get()) +
-        playwrightTest.profiles.map { it.browser.get() }
-    args(engines.distinct().map(::supportedEngine))
+    nodeExecutable.set(node.executable)
+    cliPath.set(npmProject.nodeModulesDir.map { it.file("playwright/cli.js").asFile.absolutePath })
+    systemDependencies.set(installSystemDependencies)
+    engines.add(browserOverride.orElse(playwrightTest.browser))
 }
 
 tasks.register<ShowPlaywrightTrace>("showPlaywrightTrace") {
@@ -62,16 +59,9 @@ val showTraceTaskPath = "${if (project.path == ":") "" else project.path}:showPl
 fun shellQuote(value: String) = "'" + value.replace("'", "'\\''") + "'"
 val showTraceCommand = "./gradlew -p ${shellQuote(rootProject.projectDir.absolutePath)} ${shellQuote(showTraceTaskPath)}"
 
-fun supportedEngine(engine: String): String {
-    require(engine == "chromium" || engine == "firefox" || engine == "webkit") { "Unsupported Playwright browser: $engine" }
-    return engine
-}
-
 fun KotlinJsTest.configurePlaywrightRun(profile: PlaywrightProfile?) {
-    val suiteTimeout = profile?.timeoutMillis?.orElse(playwrightTest.timeoutMillis)?.get()
-        ?: playwrightTest.timeoutMillis.get()
-    require(suiteTimeout > 0) { "Playwright test timeout must be positive" }
-    useMocha { timeout = suiteTimeout.toString() }
+    val suiteTimeout = profile?.timeoutMillis?.orElse(playwrightTest.timeoutMillis) ?: playwrightTest.timeoutMillis
+    useMocha()
     val traceDiagnostics = PlaywrightTraceDiagnostics()
     addTestOutputListener(traceDiagnostics)
     addTestListener(traceDiagnostics)
@@ -79,24 +69,33 @@ fun KotlinJsTest.configurePlaywrightRun(profile: PlaywrightProfile?) {
     inputFileProperty.set(binary.mainFileSyncPath)
 
     val profileName = profile?.name
-    val engine = profile?.browser?.get() ?: browserOverride.orElse(playwrightTest.browser).get()
+    val engine = profile?.browser ?: browserOverride.orElse(playwrightTest.browser)
     val tracePath = profileName?.let { tracesDirectory.map { directory -> directory.dir(it) } } ?: tracesDirectory
-    val configuration = playwrightTest.configDirectory.get()
-    inputs.files(configuration.asFileTree).withPathSensitivity(PathSensitivity.RELATIVE)
-    environment("JSMINTS_PLAYWRIGHT_CONFIG_DIRECTORY", configuration.asFile.absolutePath)
-    environment("JSMINTS_PLAYWRIGHT_PROFILE", profileName ?: engine)
-    environment("JSMINTS_PLAYWRIGHT_TRACE_DIRECTORY", tracePath.get().asFile.absolutePath)
+    val configuration = playwrightTest.configDirectory
+    inputs.files(configuration.map { it.asFileTree }).withPathSensitivity(PathSensitivity.RELATIVE)
     environment("JSMINTS_PLAYWRIGHT_SHOW_TRACE_COMMAND", showTraceCommand)
     val playwrightCli = npmProject.nodeModulesDir.map { it.file("playwright/cli.js").asFile.absolutePath }
+    val resources = binary.mainFileSyncPath.map { it.asFile.parent }
+    val baseUrl = baseUrlOverride.orElse(profile?.baseUrl?.orElse(playwrightTest.baseUrl) ?: playwrightTest.baseUrl)
+    val headless = headlessOverride.orElse(profile?.headless?.orElse(playwrightTest.headless) ?: playwrightTest.headless)
+    val reuse = reuseOverride.orElse(profile?.reuseBrowser?.orElse(playwrightTest.reuseBrowser) ?: playwrightTest.reuseBrowser)
     doFirst {
-        (this as KotlinJsTest).environment("JSMINTS_PLAYWRIGHT_CLI", playwrightCli.get())
+        val task = this as KotlinJsTest
+        val timeout = suiteTimeout.get()
+        require(timeout > 0) { "Playwright test timeout must be positive" }
+        (task.testFramework as KotlinMocha).timeout = timeout.toString()
+        val browser = engine.get()
+        require(browser in listOf("chromium", "firefox", "webkit")) { "Unsupported Playwright browser: $browser" }
+        task.environment("JSMINTS_PLAYWRIGHT_CLI", playwrightCli.get())
+        task.environment("JSMINTS_PLAYWRIGHT_CONFIG_DIRECTORY", configuration.get().asFile.absolutePath)
+        task.environment("JSMINTS_PLAYWRIGHT_PROFILE", profileName ?: browser)
+        task.environment("JSMINTS_PLAYWRIGHT_TRACE_DIRECTORY", tracePath.get().asFile.absolutePath)
+        task.environment("JSMINTS_PLAYWRIGHT_RESOURCES", resources.get())
+        baseUrl.orNull?.let { task.environment("BASEURL", it) }
+        task.environment("JSMINTS_PLAYWRIGHT_BROWSER", browser)
+        task.environment("JSMINTS_PLAYWRIGHT_HEADLESS", headless.get().toString())
+        task.environment("JSMINTS_PLAYWRIGHT_REUSE_BROWSER", reuse.get().toString())
     }
-    environment("JSMINTS_PLAYWRIGHT_RESOURCES", binary.mainFileSyncPath.get().asFile.parent)
-    baseUrlOverride.orElse(profile?.baseUrl?.orElse(playwrightTest.baseUrl) ?: playwrightTest.baseUrl)
-        .orNull?.let { environment("BASEURL", it) }
-    environment("JSMINTS_PLAYWRIGHT_BROWSER", supportedEngine(engine))
-    environment("JSMINTS_PLAYWRIGHT_HEADLESS", headlessOverride.orElse(profile?.headless?.orElse(playwrightTest.headless) ?: playwrightTest.headless).get().toString())
-    environment("JSMINTS_PLAYWRIGHT_REUSE_BROWSER", reuseOverride.orElse(profile?.reuseBrowser?.orElse(playwrightTest.reuseBrowser) ?: playwrightTest.reuseBrowser).get().toString())
     doNotTrackState("Always exercise Playwright against the installed browser.")
 }
 
@@ -110,6 +109,7 @@ target.nodejs {
         val profile = this
         require(name.matches(Regex("[a-z][a-z0-9]*"))) { "Invalid Playwright profile name: $name" }
         browser.convention(name)
+        installBrowser.configure { engines.add(profile.browser) }
         val browserRun = testRuns.create("playwright${name.replaceFirstChar(Char::uppercaseChar)}") {
             setExecutionSourceFrom(compilation)
             executionTask.configure { configurePlaywrightRun(profile) }

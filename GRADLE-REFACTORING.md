@@ -53,6 +53,16 @@ Keep each slice independently reviewable. Run focused verification before the Ja
 
 ## Further audit decisions
 
+- Deferred Playwright install and test-run provider reads into task execution.
+  Kotlin's test environment and Mocha timeout require strings, so the runner
+  populates them in its existing execution action. The installer keeps its
+  `Exec` type and uses typed inputs to assemble its command. TestKit verified
+  the actual installer arguments, process environment, timeout, and cache reuse;
+  a temporary early browser read made the lazy-resolution test fail. Gradle
+  may still evaluate a provider while saving configuration-cache state.
+  The offline `assemble check` passed with configuration-cache reuse, including
+  both browser profiles and the plugin functional suite.
+
 - The Playwright plugin now lives in the published Gradle plugin build. An independent consumer exposed that the plugin queried Kotlin's npm project before initializing Node. Initializing the Node target before npm lookup fixed the standalone build. A TestKit check exercises plugin application and task scheduling without a consumer-declared Node target.
 
 - Public Node executable and npm directory providers support lazy wiring. Kotlin 2.5 removed the compatibility lookup for `nodeBinDir`. The legacy field now uses the public Node setup task destination and retains the platform-specific directory layout.
