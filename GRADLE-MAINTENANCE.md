@@ -200,6 +200,12 @@ settling on an implementation.
   request. The libraries lock has no remaining glob 7 entry, which addresses
   the dependency path for [libraries alert #293](https://github.com/robertfmurdock/jsmints/security/dependabot/293)
   pending a default-branch rescan.
+- [x] Update css-what for Dependabot alerts #294–#299. On December 14, 2026,
+  both locks resolved 8.1.0 through scoped overrides for cheerio-select and
+  css-select. Cheerio queries with nested selectors passed in both installs.
+  The npm registry audit found only glob in the fixture and phin in libraries.
+  Remove the overrides when both callers accept a patched version. GitHub
+  still needs to rescan the default branch after merge.
 - [ ] Replace the browser fixture's remaining glob 7 callers. The Kotlin
   Karma fork directly requests `glob@^7.1.7` and pulls in rimraf 3.0.2,
   which requests `glob@^7.1.3`. karma-webpack 5.0.1 also requests
