@@ -12,6 +12,9 @@ import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.options.Option
 import org.gradle.work.DisableCachingByDefault
+import java.io.File
+import javax.xml.parsers.DocumentBuilderFactory
+import javax.xml.xpath.XPathFactory
 
 @DisableCachingByDefault(because = "Consumers configure caching through the task outputs API")
 abstract class WdioTest : NodeExec() {
@@ -75,6 +78,29 @@ abstract class WdioTest : NodeExec() {
         }
         verificationMessage.set(message)
     }
+
+    override fun failureMessage(): String? {
+        val message = super.failureMessage() ?: return null
+        val results = testResultsDirectory.asFile.orNull?.listFiles().orEmpty()
+        return buildString {
+            for (file in results.sortedBy { it.name }) {
+                if (file.extension != "xml") continue
+                val error = firstFailure(file) ?: continue
+                appendLine("$error\n- result: ${file.toPath().toUri()}")
+            }
+            append(message)
+        }
+    }
+
+    // A worker can fail before a test starts, leaving only the JUnit reporter with the error.
+    private fun firstFailure(file: File): String? = kotlin.runCatching {
+        val factory = DocumentBuilderFactory.newDefaultInstance()
+        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+        val document = factory.newDocumentBuilder().parse(file)
+        XPathFactory.newDefaultInstance().newXPath()
+            .evaluate("(//failure/@message | //error/@message)[1]", document)
+            .lineSequence().firstOrNull { it.isNotBlank() }
+    }.getOrNull()
 
     override fun exec() {
         environment(wdioEnvironment)

@@ -85,3 +85,8 @@ Keep each slice independently reviewable. Run focused verification before the Ja
 
 - CI run 44533591837 revealed that the runner executable, like the previously isolated Javadoc archive, was shared by two signed publications. The earlier signed probe covered BOM and processor publications and missed this runner-specific artifact. Future signing checks must include every publication sharing an attached artifact.
 - Each runner publication now owns an executable Jar task and output directory, while retaining the existing Maven classifier, compiler output provider, and consumable executable configuration. A temporary probe restored the old wiring and reproduced CI's exact implicit-dependency error. The corrected wiring published both variants locally; all 13 signatures verified, both executable archives had identical contents, and runner lint passed. No cross-publication ordering edges were added. Remote release verification remains with CI.
+
+## WDIO worker failures
+
+- A Chrome session crash left Allure showing 66 passing Firefox tests. On failure, `WdioTest` now reads the first error or failure message from each worker’s JUnit XML and links the file before the existing reports. Reading results after the process exits keeps generated data out of Gradle’s task inputs.
+- The TestKit regression initially showed only the report link. All five WDIO TestKit cases passed after the change. Java 21 `assemble check` reproduced the Chrome crash and printed `WebDriverError: tab crashed` with the correct XML link. The cached Chrome for Testing install was missing 327 files. Replacing it with a fresh copy of the same version (159.0.8154.59) restored both browser runs and the full build passed with configuration cache reuse.

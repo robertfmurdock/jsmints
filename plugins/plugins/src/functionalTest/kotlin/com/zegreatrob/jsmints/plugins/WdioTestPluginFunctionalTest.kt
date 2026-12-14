@@ -227,6 +227,53 @@ class WdioTestPluginFunctionalTest {
         assertTrue(repeated.output.contains("Configuration cache entry reused."))
     }
 
+    @Test
+    fun `WDIO failure includes the worker error and result link before the report links`() {
+        val root = testProjectDir.root
+        testProjectDir.newFile("settings.gradle.kts").writeText("rootProject.name = \"wdio-failure\"")
+        testProjectDir.newFile("FailedWorker.java").writeText(
+            """
+            import java.nio.file.*;
+            class FailedWorker {
+                public static void main(String[] args) throws Exception {
+                    Path results = Files.createDirectories(Path.of(args[0]));
+                    Files.writeString(results.resolve("results-0-0.xml"),
+                        "<testsuites><testsuite><testcase><failure message='WebDriverError: tab crashed&#xA;session details'/></testcase></testsuite></testsuites>");
+                    System.exit(1);
+                }
+            }
+            """.trimIndent(),
+        )
+        testProjectDir.newFile("build.gradle.kts").writeText(
+            """
+            import com.zegreatrob.jsmints.plugins.WdioTest
+
+            plugins {
+                id("com.zegreatrob.jsmints.plugins.wdiotest") apply false
+            }
+
+            tasks.register<WdioTest>("e2eRun") {
+                val javaBin = file(System.getProperty("java.home")).resolve("bin")
+                nodeExecPath = listOf("java", "java.exe").map(javaBin::resolve).first { it.isFile }.absolutePath
+                val results = layout.buildDirectory.dir("results").get().asFile
+                testResultsDirectory.set(results)
+                argumentList.set(listOf(file("FailedWorker.java").absolutePath, results.absolutePath))
+                verificationErrorMessage = "Report: main-report.html"
+            }
+            """.trimIndent(),
+        )
+
+        val result = GradleRunner.create().withProjectDir(root).withPluginClasspath()
+            .withArguments("e2eRun", "--configuration-cache").buildAndFail()
+
+        assertEquals(TaskOutcome.FAILED, result.task(":e2eRun")?.outcome)
+        val output = result.output
+        assertTrue(output, output.contains("WebDriverError: tab crashed"))
+        assertTrue(output, output.contains(root.canonicalFile.resolve("build/results/results-0-0.xml").toPath().toUri().toString()))
+        assertTrue(output, output.indexOf("Report: main-report.html") > output.indexOf("WebDriverError"))
+        assertFalse(output.contains("session details"))
+    }
+
     private fun writeRunnerModule(repository: File, version: String) {
         val moduleDirectory = repository.resolve("com/zegreatrob/jsmints/wdiorunner/$version")
         moduleDirectory.mkdirs()

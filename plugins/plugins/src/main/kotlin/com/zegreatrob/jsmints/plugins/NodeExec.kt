@@ -100,6 +100,8 @@ abstract class NodeExec : AbstractExecTask<NodeExec>(NodeExec::class.java) {
         commandSearchDirectories.convention(emptyList())
     }
 
+    protected open fun failureMessage(): String? = verificationMessage.orNull
+
     override fun exec() {
         npmWorkingDirectory.asFile.orNull?.let { workingDir = it }
         val commandFromBin = nodeCommand?.let { command ->
@@ -121,7 +123,7 @@ abstract class NodeExec : AbstractExecTask<NodeExec>(NodeExec::class.java) {
 
         kotlin.runCatching { super.exec() }
             .getOrElse { exception ->
-                val message = verificationMessage.orNull
+                val message = failureMessage()
                 if (message != null) {
                     throw VerificationException(message)
                 } else {
