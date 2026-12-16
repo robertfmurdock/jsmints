@@ -3,13 +3,13 @@ org-jetbrains-kotlin = "2.5.0"
 
 [libraries]
 com-fasterxml-jackson-core-jackson-databind = "com.fasterxml.jackson.core:jackson-databind:2.23.1"
-com-google-devtools-ksp = "com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.15"
+com-google-devtools-ksp = "com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.16"
 junit = "junit:junit:4.13.2"
 org-jetbrains-kotlin-kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "org-jetbrains-kotlin" }
 
 [plugins]
 com-gradle-plugin-publish = "com.gradle.plugin-publish:2.2.1"
-com-zegreatrob-tools-fingerprint = "com.zegreatrob.tools.fingerprint:5.5.0"
+com-zegreatrob-tools-fingerprint = "com.zegreatrob.tools.fingerprint:5.6.1"
 io-github-gradle-nexus-publish-plugin = "io.github.gradle-nexus.publish-plugin:2.0.0"
 nl-littlerobots-version-catalog-update = "nl.littlerobots.version-catalog-update:1.1.2"
 org-jmailen-kotlinter = "org.jmailen.kotlinter:6.0.0"
