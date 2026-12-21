@@ -1,6 +1,6 @@
 [plugins]
-com-zegreatrob-tools-dashboard-test-summary = "com.zegreatrob.tools.dashboard-test-summary:5.9.0"
-com-zegreatrob-tools-digger = "com.zegreatrob.tools.digger:5.9.0"
-com-zegreatrob-tools-fingerprint = "com.zegreatrob.tools.fingerprint:5.9.0"
-com-zegreatrob-tools-tagger = "com.zegreatrob.tools.tagger:5.9.0"
+com-zegreatrob-tools-dashboard-test-summary = "com.zegreatrob.tools.dashboard-test-summary:5.11.1"
+com-zegreatrob-tools-digger = "com.zegreatrob.tools.digger:5.11.0"
+com-zegreatrob-tools-fingerprint = "com.zegreatrob.tools.fingerprint:5.11.1"
+com-zegreatrob-tools-tagger = "com.zegreatrob.tools.tagger:5.11.0"
 nl-littlerobots-version-catalog-update = "nl.littlerobots.version-catalog-update:1.1.2"
