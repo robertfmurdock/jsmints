@@ -1,5 +1,7 @@
 import org.gradle.process.ExecOperations
 import java.io.ByteArrayOutputStream
+import java.time.LocalDate
+import java.time.ZoneOffset
 import javax.inject.Inject
 
 plugins {
@@ -12,6 +14,11 @@ plugins {
 }
 
 group = "com.zegreatrob.jsmints"
+
+// Track the monthly quota reset as a configuration cache input.
+abstract class MavenReleasesPaused : ValueSource<Boolean, ValueSourceParameters.None> {
+    override fun obtain() = LocalDate.now(ZoneOffset.UTC).isBefore(LocalDate.of(2027, 1, 1))
+}
 
 tagger {
     releaseBranch = "master"
@@ -150,11 +157,9 @@ tasks {
     val publish = register("publish") {
         description = "publishAggregate"
         mustRunAfter(check)
-        // Temporarily pause snapshot publication through Sunday, November 15, 2026.
-        // Checks and other release work can continue while publishing is paused.
-        val snapshotPublishingPaused = version.toString().contains("SNAPSHOT") &&
-            java.time.LocalDate.now() < java.time.LocalDate.of(2026, 11, 16)
-        if (!snapshotPublishingPaused) {
+        // Portal plugins require matching KSP and WDIO artifacts from Maven Central.
+        val paused = providers.of(MavenReleasesPaused::class.java) {}
+        if (version.toString().contains("SNAPSHOT") || !paused.get()) {
             dependsOn(provider { publishableBuilds.map { it.task(":publish") } })
         }
     }
