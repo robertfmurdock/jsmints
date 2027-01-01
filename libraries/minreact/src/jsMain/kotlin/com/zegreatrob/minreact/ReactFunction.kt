@@ -20,12 +20,13 @@ class NamedTmFC<T : DataProps<T>>(private val clazz: KClass<T>, private val func
 
     private var fc: FC<DataPropsBridge>? = null
 
-    operator fun getValue(t: Any?, property: KProperty<*>): FC<DataPropsBridge> = fc ?: FC(property.name) { props: DataPropsBridge ->
+    operator fun getValue(t: Any?, property: KProperty<*>): FC<DataPropsBridge> = fc ?: FC { props: DataPropsBridge ->
         val newProps = ensureKotlinClassProps(props, clazz.js)
         js.objects.Object.assign(this@FC, newProps)
         this@FC.asDynamic().children = null
         function(newProps)
     }.also {
+        it.asDynamic().displayName = property.name
         fc = it
     }
 }
@@ -34,7 +35,10 @@ fun <T : Props> nfc(function: @ReactDsl ChildrenBuilder.(T) -> Unit) = NamedFC(f
 
 class NamedFC<T : Props>(private val function: @ReactDsl ChildrenBuilder.(T) -> Unit) {
     private var fc: FC<T>? = null
-    operator fun <A> getValue(t: A?, property: KProperty<*>): FC<T> = fc ?: FC(property.name, function).also { fc = it }
+    operator fun <A> getValue(t: A?, property: KProperty<*>): FC<T> = fc ?: FC(function).also {
+        it.asDynamic().displayName = property.name
+        fc = it
+    }
 }
 
 fun <P : DataProps<P>> ensureKotlinClassProps(props: DataPropsBridge, jsClass: JsClass<P>): P = if (props::class.js == jsClass) {
