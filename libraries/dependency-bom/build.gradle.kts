@@ -1,5 +1,6 @@
 plugins {
     `java-platform`
+    alias(libs.plugins.com.zegreatrob.tools.fingerprint)
     id("com.zegreatrob.jsmints.plugins.publish")
     id("org.jmailen.kotlinter")
     id("com.zegreatrob.jsmints.plugins.ncu")
@@ -28,6 +29,7 @@ publishing {
         val bomPublication = create<MavenPublication>("bom") {
             from(components["javaPlatform"])
         }
+        fingerprintConfig.publicationNames.set(setOf(bomPublication.name))
         tasks.withType<AbstractPublishToMaven> {
             enabled = this@withType.publication == bomPublication
         }
